@@ -50,62 +50,183 @@
         }
 
         #coordinates {
-            padding: 16px;
+            padding: 14px;
             text-align: center;
-            background: #082f49;
             font-size: 14px;
+        }
+
+        #status {
+            text-align: center;
+            font-size: 12px;
+            color: #fbbf24;
+        }
+
+        footer {
+            padding: 6px;
+            text-align: center;
+            font-size: 10px;
+            color: #94c5dc;
         }
     </style>
 </head>
 
 <body>
 
-    <header>
-        <h1>PROJECT SPEAR</h1>
-        <p>Marine Intelligence & Spearfishing</p>
-    </header>
+<header>
+    <h1>PROJECT SPEAR</h1>
+    <p>Marine Intelligence & Spearfishing</p>
+</header>
 
-    <div id="map"></div>
+<div id="map"></div>
 
-    <div id="coordinates">
-        Sélectionnez un spot sur la carte
-    </div>
+<div id="coordinates">
+    Sélectionnez un spot sur la carte
+</div>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<div id="status"></div>
 
-    <script>
-        const map = L.map('map').setView([46.5, 2.5], 6);
+<footer>
+    PROJECT SPEAR V0.1 — Ne pas utiliser pour la navigation
+</footer>
 
-        L.tileLayer(
-            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-            {
-                maxZoom: 19,
-                attribution: '&copy; OpenStreetMap contributors'
-            }
-        ).addTo(map);
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-        let marker = null;
+<script>
 
-        map.on('click', function(e) {
-            const lat = e.latlng.lat.toFixed(6);
-            const lng = e.latlng.lng.toFixed(6);
+    // CARTE CLASSIQUE
 
-            if (marker) {
-                map.removeLayer(marker);
-            }
+    const osm = L.tileLayer(
+        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }
+    );
 
-            marker = L.marker(e.latlng).addTo(map);
+    // CARTE SATELLITE
 
-            document.getElementById('coordinates').innerHTML =
-                'Latitude : ' + lat +
-                ' | Longitude : ' + lng;
+    const satellite = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        {
+            maxZoom: 19,
+            attribution: 'Esri World Imagery'
+        }
+    );
 
-            marker.bindPopup(
-                'Spot sélectionné<br>' +
-                lat + ', ' + lng
-            ).openPopup();
+    // BATHYMETRIE EMODNET
+
+    const bathymetry = L.tileLayer.wms(
+        'https://ows.emodnet-bathymetry.eu/wms',
+        {
+            layers: 'emodnet:mean_atlas_land',
+            format: 'image/png',
+            transparent: false,
+            version: '1.1.1',
+            attribution: 'EMODnet Bathymetry'
+        }
+    );
+
+    // CARTE MARINE SHOM - EXPERIMENTALE
+
+    const shom = L.tileLayer.wms(
+        'https://services.data.shom.fr/INSPIRE/wms/r',
+        {
+            layers: 'RASTER_MARINE',
+            format: 'image/png',
+            transparent: true,
+            version: '1.1.1',
+            attribution: 'SHOM'
+        }
+    );
+
+    // BALISAGE MARITIME
+
+    const seamarks = L.tileLayer(
+        'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
+        {
+            maxZoom: 18,
+            attribution: 'OpenSeaMap'
+        }
+    );
+
+    // INITIALISATION DE LA CARTE
+
+    const map = L.map('map', {
+        center: [46.5, 2.5],
+        zoom: 6,
+        layers: [osm]
+    });
+
+    // SELECTEUR DE CARTES
+
+    const baseMaps = {
+        'Carte classique': osm,
+        'Satellite': satellite,
+        'Bathymétrie EMODnet': bathymetry
+    };
+
+    const overlayMaps = {
+        'Carte SHOM (test)': shom,
+        'Balisage maritime': seamarks
+    };
+
+    L.control.layers(
+        baseMaps,
+        overlayMaps,
+        {
+            position: 'topright'
+        }
+    ).addTo(map);
+
+    // ECHELLE
+
+    L.control.scale({
+        imperial: false,
+        metric: true
+    }).addTo(map);
+
+    // GESTION DES ERREURS CARTOGRAPHIQUES
+
+    [osm, satellite, bathymetry, shom, seamarks].forEach(layer => {
+
+        layer.on('tileerror', function() {
+            document.getElementById('status').textContent =
+                'Certaines données cartographiques sont indisponibles.';
         });
-    </script>
+
+    });
+
+    map.on('baselayerchange overlayadd overlayremove', function() {
+        document.getElementById('status').textContent = '';
+    });
+
+    // SELECTION DU SPOT
+
+    let marker = null;
+
+    map.on('click', function(e) {
+
+        const lat = e.latlng.lat.toFixed(6);
+        const lng = e.latlng.lng.toFixed(6);
+
+        if (marker) {
+            map.removeLayer(marker);
+        }
+
+        marker = L.marker(e.latlng).addTo(map);
+
+        document.getElementById('coordinates').textContent =
+            'Latitude : ' + lat +
+            ' | Longitude : ' + lng;
+
+        marker.bindPopup(
+            '<b>Spot sélectionné</b><br>' +
+            lat + ', ' + lng
+        ).openPopup();
+
+    });
+
+</script>
 
 </body>
 </html>
