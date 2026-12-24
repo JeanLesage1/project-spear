@@ -1,230 +1,1333 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#082f49">
 
-    <title>Project Spear</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#082f49">
 
-    <link rel="stylesheet"
-          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<title>Project Spear</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #082f49;
-            color: white;
-            height: 100dvh;
-            display: flex;
-            flex-direction: column;
-        }
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
-        header {
-            padding: 18px;
-            text-align: center;
-        }
+<style>
 
-        h1 {
-            margin: 0;
-            font-size: 24px;
-            letter-spacing: 4px;
-        }
+* {
+    box-sizing: border-box;
+}
 
-        header p {
-            margin: 8px 0 0;
-            font-size: 12px;
-            color: #94c5dc;
-        }
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #071b2b;
+    color: white;
+}
 
-        #map {
-            flex: 1;
-            min-height: 200px;
-            width: 100%;
-        }
+header {
+    background: #082f49;
+    padding: 20px;
+    text-align: center;
+}
 
-        #coordinates {
-            padding: 14px;
-            text-align: center;
-            font-size: 14px;
-        }
+h1 {
+    margin: 0;
+    font-size: 25px;
+    letter-spacing: 5px;
+}
 
-        #status {
-            text-align: center;
-            font-size: 12px;
-            color: #fbbf24;
-        }
+header p {
+    color: #94c5dc;
+    font-size: 12px;
+    margin: 8px 0 0;
+}
 
-        footer {
-            padding: 6px;
-            text-align: center;
-            font-size: 10px;
-            color: #94c5dc;
-        }
-    </style>
+#map {
+    height: 45vh;
+    min-height: 260px;
+    width: 100%;
+    background: #102b40;
+}
+
+#coordinates {
+    background: #082f49;
+    padding: 15px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 15px;
+}
+
+.panel {
+    background: #102b40;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 15px;
+}
+
+h2 {
+    font-size: 19px;
+    margin-top: 0;
+}
+
+h3 {
+    font-size: 16px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+}
+
+.card {
+    background: #173c54;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.label {
+    color: #a4c7da;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.value {
+    font-size: 22px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+select {
+    width: 100%;
+    padding: 12px;
+    background: #173c54;
+    color: white;
+    border: 1px solid #47738b;
+    border-radius: 8px;
+    font-size: 16px;
+    margin-top: 8px;
+    margin-bottom: 15px;
+}
+
+.chart-container {
+    position: relative;
+    height: 280px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 12px 6px;
+    border-bottom: 1px solid #31516a;
+    text-align: left;
+    font-size: 14px;
+}
+
+th {
+    color: #94c5dc;
+}
+
+.high {
+    color: #38bdf8;
+}
+
+.low {
+    color: #fbbf24;
+}
+
+#status {
+    text-align: center;
+    color: #7dd3fc;
+    padding: 12px;
+    font-size: 14px;
+}
+
+#analysis {
+    line-height: 1.7;
+}
+
+.notice {
+    font-size: 12px;
+    line-height: 1.6;
+    color: #a4c7da;
+}
+
+.notice a {
+    color: #7dd3fc;
+}
+
+footer {
+    padding: 15px;
+    text-align: center;
+    font-size: 11px;
+    color: #94c5dc;
+}
+
+@media (max-width: 600px) {
+
+    h1 {
+        font-size: 22px;
+    }
+
+    header {
+        padding: 15px;
+    }
+
+    #map {
+        height: 45vh;
+    }
+
+    .container {
+        padding: 10px;
+    }
+
+    .panel {
+        padding: 14px;
+    }
+
+    .value {
+        font-size: 19px;
+    }
+
+    .chart-container {
+        height: 250px;
+    }
+
+}
+
+</style>
+
 </head>
 
 <body>
 
 <header>
+
     <h1>PROJECT SPEAR</h1>
-    <p>Marine Intelligence & Spearfishing</p>
+    <p>MARINE INTELLIGENCE & SPEARFISHING</p>
+
 </header>
+
+
+<!-- CARTE INTERACTIVE -->
 
 <div id="map"></div>
 
+
+<!-- COORDONNEES GPS -->
+
 <div id="coordinates">
-    Sélectionnez un spot sur la carte
+    Sélectionnez un spot en mer sur la carte
 </div>
 
-<div id="status"></div>
+
+<!-- STATUT DU CHARGEMENT -->
+
+<div id="status" role="status">
+    En attente de sélection
+</div>
+
+
+<!-- RAPPORT -->
+
+<div class="container">
+
+<div id="report" hidden>
+
+    <div class="panel">
+
+        <h2>🌊 Prévisions de marée</h2>
+
+        <label for="daySelector">
+            Jour à analyser
+        </label>
+
+        <select id="daySelector"></select>
+
+        <div class="grid">
+
+            <div class="card">
+                <div class="label">
+                    Hauteur maximale
+                </div>
+                <div class="value" id="maxHeight">
+                    --
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="label">
+                    Hauteur minimale
+                </div>
+                <div class="value" id="minHeight">
+                    --
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="label">
+                    Marnage estimé
+                </div>
+                <div class="value" id="tidalRange">
+                    --
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="label">
+                    Tendance actuelle
+                </div>
+                <div class="value" id="tideState">
+                    --
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- GRAPHIQUE -->
+
+    <div class="panel">
+
+        <h2>Courbe de hauteur d'eau</h2>
+
+        <div class="chart-container">
+            <canvas id="tideChart"></canvas>
+        </div>
+
+    </div>
+
+
+    <!-- HORAIRES DE MAREE -->
+
+    <div class="panel">
+
+        <h2>Horaires de marée estimés</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Heure</th>
+                    <th>Événement</th>
+                    <th>Hauteur</th>
+                </tr>
+            </thead>
+
+            <tbody id="tideTable"></tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- COMMENTAIRE AUTOMATIQUE -->
+
+    <div class="panel">
+
+        <h2>Analyse automatique</h2>
+
+        <p id="analysis"></p>
+
+        <p class="notice">
+
+            Source :
+
+            <a href="https://open-meteo.com/en/docs/marine-weather-api"
+               target="_blank"
+               rel="noopener">
+
+                Open-Meteo Marine
+
+            </a>.
+
+            Hauteur d'eau relative au niveau moyen de la mer.
+            Les horaires sont estimés à partir de données horaires.
+            Les données incluent les effets météorologiques
+            et océanographiques.
+
+            La résolution du modèle ne permet pas de représenter
+            précisément toutes les particularités locales.
+
+            Il ne s'agit pas de prédictions officielles du SHOM.
+
+            Une pleine ou basse mer ne correspond pas
+            nécessairement à une étale de courant.
+
+            Ne pas utiliser pour la navigation.
+
+        </p>
+
+    </div>
+
+</div>
+
+</div>
+
 
 <footer>
-    PROJECT SPEAR V0.1 — Ne pas utiliser pour la navigation
+
+    PROJECT SPEAR V1.1 — TIDE FORECAST
+
 </footer>
+
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
 
-    // CARTE CLASSIQUE
 
-    const osm = L.tileLayer(
-        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-        {
-            maxZoom: 19,
-            attribution: '&copy; OpenStreetMap contributors'
-        }
-    );
+// ========================================
+// CARTOGRAPHIE SATELLITE PERMANENTE
+// ========================================
 
-    // CARTE SATELLITE
+const satellite = L.tileLayer(
 
-    const satellite = L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        {
-            maxZoom: 19,
-            attribution: 'Esri World Imagery'
-        }
-    );
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
 
-    // BATHYMETRIE EMODNET
+    {
+        maxZoom: 19,
+        attribution: 'Esri World Imagery'
+    }
 
-    const bathymetry = L.tileLayer.wms(
-        'https://ows.emodnet-bathymetry.eu/wms',
-        {
-            layers: 'emodnet:mean_atlas_land',
-            format: 'image/png',
-            transparent: false,
-            version: '1.1.1',
-            attribution: 'EMODnet Bathymetry'
-        }
-    );
+);
 
-    // CARTE MARINE SHOM - EXPERIMENTALE
 
-    const shom = L.tileLayer.wms(
-        'https://services.data.shom.fr/INSPIRE/wms/r',
-        {
-            layers: 'RASTER_MARINE',
-            format: 'image/png',
-            transparent: true,
-            version: '1.1.1',
-            attribution: 'SHOM'
-        }
-    );
+// ========================================
+// BALISES MARINES PERMANENTES
+// ========================================
 
-    // BALISAGE MARITIME
+const seamarks = L.tileLayer(
 
-    const seamarks = L.tileLayer(
-        'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
-        {
-            maxZoom: 18,
-            attribution: 'OpenSeaMap'
-        }
-    );
+    'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
 
-    // INITIALISATION DE LA CARTE
+    {
+        maxNativeZoom: 18,
+        maxZoom: 19,
+        attribution: 'OpenSeaMap',
+        opacity: 1,
+        zIndex: 10
+    }
 
-    const map = L.map('map', {
-        center: [46.5, 2.5],
-        zoom: 6,
-        layers: [osm]
+);
+
+
+// ========================================
+// INITIALISATION DE LA CARTE
+// ========================================
+
+const map = L.map('map', {
+
+    center: [46.5, 2.5],
+
+    zoom: 6,
+
+    maxZoom: 19,
+
+    layers: [
+        satellite,
+        seamarks
+    ]
+
+});
+
+
+// ECHELLE DE DISTANCE
+
+L.control.scale({
+
+    imperial: false,
+    metric: true
+
+}).addTo(map);
+
+
+// ========================================
+// VARIABLES
+// ========================================
+
+let marker = null;
+
+let tideChart = null;
+
+let tideData = [];
+
+let tideEvents = [];
+
+let activeRequest = null;
+
+let requestId = 0;
+
+const daySelector =
+    document.getElementById('daySelector');
+
+
+// ========================================
+// SELECTION DU SPOT
+// ========================================
+
+map.on('click', function(e) {
+
+    const lat = e.latlng.lat;
+
+    const lon = e.latlng.lng;
+
+    if (marker) {
+
+        map.removeLayer(marker);
+
+    }
+
+    marker = L.marker(e.latlng).addTo(map);
+
+    document.getElementById('coordinates').textContent =
+
+        'Latitude : ' + lat.toFixed(6) +
+
+        ' | Longitude : ' + lon.toFixed(6);
+
+    marker.bindPopup(
+
+        '<b>Spot sélectionné</b><br>' +
+
+        lat.toFixed(6) + ', ' + lon.toFixed(6)
+
+    ).openPopup();
+
+    loadTides(lat, lon);
+
+});
+
+
+// ========================================
+// RECUPERATION DES DONNEES DE MAREE
+// ========================================
+
+async function loadTides(lat, lon) {
+
+    if (activeRequest) {
+
+        activeRequest.abort();
+
+    }
+
+    const currentId = ++requestId;
+
+    activeRequest = new AbortController();
+
+    document.getElementById('status').textContent =
+
+        'Récupération des prévisions de marée...';
+
+    document.getElementById('report').hidden = true;
+
+    const params = new URLSearchParams({
+
+        latitude: lat,
+
+        longitude: lon,
+
+        hourly: 'sea_level_height_msl',
+
+        timezone: 'Europe/Paris',
+
+        forecast_days: '7',
+
+        past_days: '1',
+
+        cell_selection: 'sea'
+
     });
 
-    // SELECTEUR DE CARTES
+    const url =
 
-    const baseMaps = {
-        'Carte classique': osm,
-        'Satellite': satellite,
-        'Bathymétrie EMODnet': bathymetry
-    };
+        'https://marine-api.open-meteo.com/v1/marine?' +
 
-    const overlayMaps = {
-        'Carte SHOM (test)': shom,
-        'Balisage maritime': seamarks
-    };
+        params.toString();
 
-    L.control.layers(
-        baseMaps,
-        overlayMaps,
-        {
-            position: 'topright'
-        }
-    ).addTo(map);
+    try {
 
-    // ECHELLE
+        const response = await fetch(url, {
 
-    L.control.scale({
-        imperial: false,
-        metric: true
-    }).addTo(map);
+            signal: activeRequest.signal
 
-    // GESTION DES ERREURS CARTOGRAPHIQUES
-
-    [osm, satellite, bathymetry, shom, seamarks].forEach(layer => {
-
-        layer.on('tileerror', function() {
-            document.getElementById('status').textContent =
-                'Certaines données cartographiques sont indisponibles.';
         });
 
-    });
+        if (!response.ok) {
 
-    map.on('baselayerchange overlayadd overlayremove', function() {
-        document.getElementById('status').textContent = '';
-    });
+            throw new Error('API indisponible');
 
-    // SELECTION DU SPOT
-
-    let marker = null;
-
-    map.on('click', function(e) {
-
-        const lat = e.latlng.lat.toFixed(6);
-        const lng = e.latlng.lng.toFixed(6);
-
-        if (marker) {
-            map.removeLayer(marker);
         }
 
-        marker = L.marker(e.latlng).addTo(map);
+        const data = await response.json();
 
-        document.getElementById('coordinates').textContent =
-            'Latitude : ' + lat +
-            ' | Longitude : ' + lng;
+        if (currentId !== requestId) {
 
-        marker.bindPopup(
-            '<b>Spot sélectionné</b><br>' +
-            lat + ', ' + lng
-        ).openPopup();
+            return;
+
+        }
+
+        if (
+
+            !data.hourly ||
+
+            !Array.isArray(data.hourly.time) ||
+
+            !Array.isArray(data.hourly.sea_level_height_msl)
+
+        ) {
+
+            throw new Error('Données indisponibles');
+
+        }
+
+        tideData = data.hourly.time.map(
+
+            (time, index) => ({
+
+                time: time,
+
+                height: data.hourly.sea_level_height_msl[index]
+
+            })
+
+        );
+
+        if (!tideData.some(
+
+            item => Number.isFinite(item.height)
+
+        )) {
+
+            throw new Error(
+
+                'Aucune donnée marine disponible'
+
+            );
+
+        }
+
+        tideEvents = calculateTideEvents(tideData);
+
+        populateDays();
+
+        document.getElementById('report').hidden = false;
+
+        updateReport();
+
+        document.getElementById('status').textContent =
+
+            'Prévisions disponibles — Open-Meteo Marine';
+
+    } catch (error) {
+
+        if (
+
+            currentId !== requestId ||
+
+            error.name === 'AbortError'
+
+        ) {
+
+            return;
+
+        }
+
+        document.getElementById('report').hidden = true;
+
+        document.getElementById('status').textContent =
+
+            'Impossible de récupérer les données. ' +
+
+            'Essayez un autre point en mer ' +
+
+            'ou réessayez plus tard.';
+
+        console.error(error);
+
+    }
+
+}
+
+
+// ========================================
+// CALCUL DES PLEINES ET BASSES MERS
+// ========================================
+
+function calculateTideEvents(data) {
+
+    const events = [];
+
+    for (let i = 1; i < data.length - 1; i++) {
+
+        const previous = data[i - 1].height;
+
+        const current = data[i].height;
+
+        const next = data[i + 1].height;
+
+        if (
+
+            ![previous, current, next].every(Number.isFinite)
+
+        ) {
+
+            continue;
+
+        }
+
+        if (
+
+            current > previous &&
+
+            current >= next
+
+        ) {
+
+            events.push({
+
+                time: data[i].time,
+
+                height: current,
+
+                type: 'high'
+
+            });
+
+        }
+
+        if (
+
+            current < previous &&
+
+            current <= next
+
+        ) {
+
+            events.push({
+
+                time: data[i].time,
+
+                height: current,
+
+                type: 'low'
+
+            });
+
+        }
+
+    }
+
+    return events;
+
+}
+
+
+// ========================================
+// DATE ET HEURE FRANCAISES
+// ========================================
+
+function parisNow() {
+
+    const parts = new Intl.DateTimeFormat('fr-FR', {
+
+        timeZone: 'Europe/Paris',
+
+        year: 'numeric',
+
+        month: '2-digit',
+
+        day: '2-digit',
+
+        hour: '2-digit',
+
+        minute: '2-digit',
+
+        hourCycle: 'h23'
+
+    }).formatToParts(new Date());
+
+    const get = type =>
+
+        parts.find(p => p.type === type).value;
+
+    return get('year') + '-' +
+
+           get('month') + '-' +
+
+           get('day') + 'T' +
+
+           get('hour') + ':' +
+
+           get('minute');
+
+}
+
+
+// ========================================
+// SELECTION DES JOURS
+// ========================================
+
+function populateDays() {
+
+    const today = parisNow().slice(0, 10);
+
+    const dates = [...new Set(
+
+        tideData.map(item => item.time.slice(0, 10))
+
+    )].filter(
+
+        date => date >= today
+
+    ).slice(0, 7);
+
+    daySelector.innerHTML = '';
+
+    dates.forEach(date => {
+
+        const option = document.createElement('option');
+
+        option.value = date;
+
+        option.textContent = new Date(
+
+            date + 'T12:00:00Z'
+
+        ).toLocaleDateString('fr-FR', {
+
+            timeZone: 'Europe/Paris',
+
+            weekday: 'long',
+
+            day: 'numeric',
+
+            month: 'long'
+
+        });
+
+        daySelector.appendChild(option);
 
     });
+
+}
+
+daySelector.addEventListener('change', updateReport);
+
+
+// ========================================
+// MISE A JOUR DU RAPPORT
+// ========================================
+
+function updateReport() {
+
+    const selectedDay = daySelector.value;
+
+    const dailyData = tideData.filter(
+
+        item => item.time.startsWith(selectedDay)
+
+    );
+
+    const dailyEvents = tideEvents.filter(
+
+        item => item.time.startsWith(selectedDay)
+
+    );
+
+    const heights = dailyData
+
+        .map(item => item.height)
+
+        .filter(Number.isFinite);
+
+    const maximum = heights.length ?
+
+        Math.max(...heights) : null;
+
+    const minimum = heights.length ?
+
+        Math.min(...heights) : null;
+
+    const range = heights.length ?
+
+        maximum - minimum : null;
+
+    const format = value =>
+
+        Number.isFinite(value) ?
+
+        value.toFixed(2) + ' m' : '--';
+
+    document.getElementById('maxHeight').textContent =
+
+        format(maximum);
+
+    document.getElementById('minHeight').textContent =
+
+        format(minimum);
+
+    document.getElementById('tidalRange').textContent =
+
+        format(range);
+
+    updateTideState(selectedDay);
+
+    updateTable(dailyEvents);
+
+    updateChart(dailyData, dailyEvents);
+
+    updateAnalysis(range, dailyEvents);
+
+}
+
+
+// ========================================
+// MAREE MONTANTE OU DESCENDANTE
+// ========================================
+
+function updateTideState(selectedDay) {
+
+    const now = parisNow();
+
+    const element =
+
+        document.getElementById('tideState');
+
+    if (selectedDay !== now.slice(0, 10)) {
+
+        element.textContent = '—';
+
+        return;
+
+    }
+
+    const index = tideData.findIndex(
+
+        item => item.time > now
+
+    );
+
+    if (index < 1) {
+
+        element.textContent = 'Indisponible';
+
+        return;
+
+    }
+
+    const previous = tideData[index - 1].height;
+
+    const next = tideData[index].height;
+
+    if (
+
+        !Number.isFinite(previous) ||
+
+        !Number.isFinite(next)
+
+    ) {
+
+        element.textContent = 'Indisponible';
+
+        return;
+
+    }
+
+    const difference = next - previous;
+
+    if (difference > 0.005) {
+
+        element.textContent = '↗ Montante';
+
+    } else if (difference < -0.005) {
+
+        element.textContent = '↘ Descendante';
+
+    } else {
+
+        element.textContent = '≈ Stable';
+
+    }
+
+}
+
+
+// ========================================
+// TABLEAU DES HORAIRES DE MAREE
+// ========================================
+
+function updateTable(events) {
+
+    const table = document.getElementById('tideTable');
+
+    table.innerHTML = '';
+
+    if (events.length === 0) {
+
+        table.innerHTML =
+
+            '<tr><td colspan="3">' +
+
+            'Aucun extremum identifiable sur cette journée.' +
+
+            '</td></tr>';
+
+        return;
+
+    }
+
+    events.forEach(event => {
+
+        const row = document.createElement('tr');
+
+        const isHigh = event.type === 'high';
+
+        row.innerHTML = `
+
+            <td>
+
+                ≈ ${event.time.slice(11, 16)}
+
+            </td>
+
+            <td class="${isHigh ? 'high' : 'low'}">
+
+                ${isHigh ?
+
+                    '▲ Pleine mer estimée' :
+
+                    '▼ Basse mer estimée'
+
+                }
+
+            </td>
+
+            <td>
+
+                ${event.height.toFixed(2)} m
+
+            </td>
+
+        `;
+
+        table.appendChild(row);
+
+    });
+
+}
+
+
+// ========================================
+// GRAPHIQUE INTERACTIF DES MAREES
+// ========================================
+
+function updateChart(data, events) {
+
+    if (tideChart) {
+
+        tideChart.destroy();
+
+    }
+
+    const highPoints = data.map(item => {
+
+        const event = events.find(
+
+            e => e.time === item.time && e.type === 'high'
+
+        );
+
+        return event ? event.height : null;
+
+    });
+
+    const lowPoints = data.map(item => {
+
+        const event = events.find(
+
+            e => e.time === item.time && e.type === 'low'
+
+        );
+
+        return event ? event.height : null;
+
+    });
+
+    tideChart = new Chart(
+
+        document.getElementById('tideChart'),
+
+        {
+
+            type: 'line',
+
+            data: {
+
+                labels: data.map(
+
+                    item => item.time.slice(11, 16)
+
+                ),
+
+                datasets: [
+
+                    {
+
+                        label: "Hauteur d'eau",
+
+                        data: data.map(item => item.height),
+
+                        borderColor: '#38bdf8',
+
+                        backgroundColor: 'rgba(56,189,248,0.12)',
+
+                        fill: true,
+
+                        tension: 0.25,
+
+                        pointRadius: 2,
+
+                        spanGaps: false
+
+                    },
+
+                    {
+
+                        label: 'Pleine mer estimée',
+
+                        data: highPoints,
+
+                        pointBackgroundColor: '#38bdf8',
+
+                        pointBorderColor: '#ffffff',
+
+                        pointRadius: 6,
+
+                        showLine: false
+
+                    },
+
+                    {
+
+                        label: 'Basse mer estimée',
+
+                        data: lowPoints,
+
+                        pointBackgroundColor: '#fbbf24',
+
+                        pointBorderColor: '#ffffff',
+
+                        pointRadius: 6,
+
+                        showLine: false
+
+                    }
+
+                ]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                interaction: {
+
+                    mode: 'index',
+
+                    intersect: false
+
+                },
+
+                plugins: {
+
+                    legend: {
+
+                        labels: {
+
+                            color: '#ffffff',
+
+                            boxWidth: 12
+
+                        }
+
+                    }
+
+                },
+
+                scales: {
+
+                    x: {
+
+                        ticks: {
+
+                            color: '#a4c7da',
+
+                            maxTicksLimit: 12
+
+                        },
+
+                        grid: {
+
+                            color: 'rgba(255,255,255,0.05)'
+
+                        }
+
+                    },
+
+                    y: {
+
+                        title: {
+
+                            display: true,
+
+                            text: 'Hauteur (m)',
+
+                            color: '#a4c7da'
+
+                        },
+
+                        ticks: {
+
+                            color: '#a4c7da'
+
+                        },
+
+                        grid: {
+
+                            color: 'rgba(255,255,255,0.08)'
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    );
+
+}
+
+
+// ========================================
+// COMMENTAIRE AUTOMATIQUE
+// ========================================
+
+function updateAnalysis(range, events) {
+
+    const element = document.getElementById('analysis');
+
+    if (!Number.isFinite(range)) {
+
+        element.textContent =
+
+            'Données insuffisantes pour analyser cette journée.';
+
+        return;
+
+    }
+
+    let text =
+
+        "La variation journalière prévue du niveau marin est de " +
+
+        range.toFixed(2) + " m. ";
+
+    if (range < 0.30) {
+
+        text +=
+
+            "La variation du niveau de l'eau est relativement faible. ";
+
+    } else if (range < 1) {
+
+        text +=
+
+            "La variation du niveau de l'eau est modérée. ";
+
+    } else {
+
+        text +=
+
+            "La variation du niveau de l'eau est importante. ";
+
+    }
+
+    const high = events.filter(
+
+        e => e.type === 'high'
+
+    );
+
+    const low = events.filter(
+
+        e => e.type === 'low'
+
+    );
+
+    if (high.length) {
+
+        text +=
+
+            "Pleine(s) mer(s) estimée(s) vers " +
+
+            high.map(
+
+                e => e.time.slice(11, 16)
+
+            ).join(' et ') +
+
+            ". ";
+
+    }
+
+    if (low.length) {
+
+        text +=
+
+            "Basse(s) mer(s) estimée(s) vers " +
+
+            low.map(
+
+                e => e.time.slice(11, 16)
+
+            ).join(' et ') +
+
+            ". ";
+
+    }
+
+    text +=
+
+        "Ces variations ne permettent pas à elles seules " +
+
+        "de déterminer la force du courant ni le meilleur " +
+
+        "créneau de chasse sous-marine.";
+
+    element.textContent = text;
+
+}
 
 </script>
 
