@@ -148,13 +148,7 @@ select {
 .chart-container {
     position: relative;
     height: 300px;
-}
-
-.marine-chart {
-    position: relative;
-    height: 310px;
-    margin-top: 15px;
-    margin-bottom: 20px;
+    margin: 15px 0;
 }
 
 table {
@@ -163,10 +157,11 @@ table {
 }
 
 th, td {
-    padding: 12px 6px;
+    padding: 12px 8px;
     border-bottom: 1px solid #31516a;
     text-align: left;
     font-size: 13px;
+    white-space: nowrap;
 }
 
 th {
@@ -185,15 +180,12 @@ th {
     color: #fbbf24;
 }
 
-#status, #marineStatus, #tideStatus {
+.status {
     text-align: center;
     color: #7dd3fc;
     padding: 12px;
     font-size: 14px;
-}
-
-#analysis, #marineAnalysis {
-    line-height: 1.7;
+    line-height: 1.5;
 }
 
 .notice {
@@ -204,6 +196,11 @@ th {
 
 .notice a {
     color: #7dd3fc;
+}
+
+.analysis {
+    line-height: 1.8;
+    font-size: 14px;
 }
 
 .favorable-legend {
@@ -254,18 +251,30 @@ th {
     font-size: 13px;
 }
 
-.history-legend {
-    font-size: 13px;
-    color: #94a3b8;
-    line-height: 1.7;
-}
-
-.forecast-legend {
-    color: #38bdf8;
-}
-
 .preferred-row {
     background: rgba(34,197,94,0.12);
+}
+
+.navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 15px 0;
+}
+
+.navigation a {
+    color: #bae6fd;
+    background: #173c54;
+    border-radius: 7px;
+    padding: 10px 12px;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.history-legend {
+    color: #a4c7da;
+    font-size: 13px;
+    line-height: 1.7;
 }
 
 footer {
@@ -277,6 +286,10 @@ footer {
 
 [hidden] {
     display: none !important;
+}
+
+html {
+    scroll-behavior: smooth;
 }
 
 @media (max-width: 600px) {
@@ -309,8 +322,8 @@ footer {
         height: 270px;
     }
 
-    .marine-chart {
-        height: 280px;
+    .section-title {
+        font-size: 19px;
     }
 
 }
@@ -334,13 +347,29 @@ footer {
     Sélectionnez un spot en mer sur la carte
 </div>
 
-<div id="status" role="status">
+<div id="status" class="status">
     En attente de sélection
 </div>
 
 <div class="container">
 
 <div id="report" hidden>
+
+    <!-- NAVIGATION -->
+
+    <div class="navigation">
+
+        <a href="#tideSection">🌊 Marées</a>
+
+        <a href="#marineSection">🌊 Mer</a>
+
+        <a href="#weatherSection">☀️ Météo</a>
+
+        <a href="#combinedSection">📋 Tableau horaire</a>
+
+        <a href="#historySection">📊 Historique</a>
+
+    </div>
 
     <!-- SELECTION DU JOUR -->
 
@@ -354,9 +383,9 @@ footer {
 
     </div>
 
-    <!-- SECTION MAREES -->
+    <!-- MAREES -->
 
-    <h2 class="section-title">
+    <h2 class="section-title" id="tideSection">
         🌊 MARÉES
     </h2>
 
@@ -386,7 +415,7 @@ footer {
 
         <select id="portSelector"></select>
 
-        <div id="tideStatus" role="status"></div>
+        <div id="tideStatus" class="status"></div>
 
         <div class="grid">
 
@@ -433,14 +462,13 @@ footer {
             </div>
 
             <p class="favorable-legend">
-                🟩 Créneau préférentiel :
-                mi-marée montante à pleine mer + 1 h
+                🟩 Mi-marée montante → Pleine mer + 1 h
             </p>
 
             <p class="notice">
                 Prévisions du port de référence.
-                Les créneaux verts ne constituent pas
-                une garantie de sécurité.
+                Les créneaux verts représentent une préférence
+                de marée, pas une garantie de sécurité.
             </p>
 
         </div>
@@ -457,19 +485,23 @@ footer {
 
             <h2>Horaires des marées</h2>
 
-            <table>
+            <div class="table-scroll">
 
-                <thead>
-                    <tr>
-                        <th>Heure</th>
-                        <th>Événement</th>
-                        <th>Hauteur</th>
-                    </tr>
-                </thead>
+                <table>
 
-                <tbody id="tideTable"></tbody>
+                    <thead>
+                        <tr>
+                            <th>Heure</th>
+                            <th>Événement</th>
+                            <th>Hauteur</th>
+                        </tr>
+                    </thead>
 
-            </table>
+                    <tbody id="tideTable"></tbody>
+
+                </table>
+
+            </div>
 
         </div>
 
@@ -477,98 +509,35 @@ footer {
 
             <h2>Analyse des marées</h2>
 
-            <p id="analysis"></p>
+            <p class="analysis" id="tideAnalysis"></p>
 
         </div>
 
     </div>
 
-    <!-- SECTION CONDITIONS MARINES -->
+    <!-- CONDITIONS MARINES -->
 
-    <h2 class="section-title">
+    <h2 class="section-title" id="marineSection">
         🌊 CONDITIONS MARINES
     </h2>
 
-    <div id="marineStatus" role="status">
-        En attente des données marines
-    </div>
+    <div id="marineStatus" class="status"></div>
 
     <div id="marineReport" hidden>
 
         <div class="panel">
 
-            <h2>Conditions marines du jour sélectionné</h2>
+            <h2>Conditions marines du jour</h2>
 
-            <p class="notice" id="marineDate"></p>
-
-            <div class="grid">
-
-                <div class="card">
-                    <div class="label">
-                        Hauteur moyenne des vagues
-                    </div>
-                    <div class="value" id="waveMean">--</div>
-                    <div class="subvalue" id="waveMax">--</div>
-                    <div class="subvalue" id="waveDirection">--</div>
-                    <div class="subvalue" id="wavePeriod">--</div>
-                </div>
-
-                <div class="card">
-                    <div class="label">Houle moyenne</div>
-                    <div class="value" id="swellMean">--</div>
-                    <div class="subvalue" id="swellMax">--</div>
-                </div>
-
-                <div class="card">
-                    <div class="label">Direction de houle</div>
-                    <div class="value" id="swellDirection">--</div>
-                    <div class="subvalue">
-                        Direction de provenance
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="label">Période de houle</div>
-                    <div class="value" id="swellPeriod">--</div>
-                </div>
-
-                <div class="card">
-                    <div class="label">Mer du vent moyenne</div>
-                    <div class="value" id="windWaveMean">--</div>
-                    <div class="subvalue" id="windWaveMax">--</div>
-                    <div class="subvalue" id="windWaveDirection">--</div>
-                    <div class="subvalue" id="windWavePeriod">--</div>
-                </div>
-
-                <div class="card">
-                    <div class="label">Température de l'eau</div>
-                    <div class="value" id="waterTemperature">--</div>
-                    <div class="subvalue">Température de surface</div>
-                </div>
-
-                <div class="card">
-                    <div class="label">Courant moyen</div>
-                    <div class="value" id="currentMean">--</div>
-                    <div class="subvalue" id="currentMax">--</div>
-                </div>
-
-                <div class="card">
-                    <div class="label">Direction du courant</div>
-                    <div class="value" id="currentDirection">--</div>
-                    <div class="subvalue">Direction de déplacement</div>
-                </div>
-
-            </div>
+            <div class="grid" id="marineCards"></div>
 
         </div>
 
-        <!-- GRAPHIQUE HORAIRE -->
-
         <div class="panel">
 
-            <h2>État de la mer — évolution horaire</h2>
+            <h2>Évolution horaire de l'état de la mer</h2>
 
-            <div class="marine-chart">
+            <div class="chart-container">
                 <canvas id="marineDayChart"></canvas>
             </div>
 
@@ -578,66 +547,176 @@ footer {
 
         </div>
 
-        <!-- TABLEAU HORAIRE -->
-
         <div class="panel">
 
-            <h2>Prévisions marines heure par heure</h2>
+            <h2>Courants marins — évolution horaire</h2>
 
-            <div class="table-scroll">
-
-                <table>
-
-                    <thead>
-                        <tr>
-                            <th>Heure</th>
-                            <th>Vagues</th>
-                            <th>Houle</th>
-                            <th>Période</th>
-                            <th>Direction</th>
-                            <th>Courant</th>
-                            <th>Eau</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="marineHourlyTable"></tbody>
-
-                </table>
-
+            <div class="chart-container">
+                <canvas id="currentDayChart"></canvas>
             </div>
 
             <p class="notice">
-                Les lignes vertes correspondent uniquement
-                aux préférences de marée.
+                Courants modélisés. Les courants locaux
+                peuvent être sensiblement différents.
             </p>
 
         </div>
 
-        <!-- HISTORIQUE -->
+    </div>
 
-        <h2 class="section-title">
-            📊 HISTORIQUE ET PRÉVISIONS
-        </h2>
+    <!-- METEO ATMOSPHERIQUE -->
+
+    <h2 class="section-title" id="weatherSection">
+        ☀️ MÉTÉO ATMOSPHÉRIQUE
+    </h2>
+
+    <div id="weatherStatus" class="status"></div>
+
+    <div id="weatherReport" hidden>
 
         <div class="panel">
 
-            <h2>État de la mer sur 21 jours</h2>
+            <h2>Prévisions météorologiques du jour</h2>
 
-            <p class="history-legend">
-                Gris : 14 jours historiques<br>
-                <span class="forecast-legend">
-                    Bleu : aujourd'hui et 6 jours suivants
-                </span><br>
-                Trait blanc : début de la journée actuelle
+            <div class="grid" id="weatherCards"></div>
+
+        </div>
+
+        <div class="panel">
+
+            <h2>Vent et rafales — évolution horaire</h2>
+
+            <div class="chart-container">
+                <canvas id="windDayChart"></canvas>
+            </div>
+
+            <p class="favorable-legend">
+                🟩 Créneaux préférentiels de marée
             </p>
 
-            <div class="marine-chart">
+        </div>
+
+        <div class="panel">
+
+            <h2>Précipitations — évolution horaire</h2>
+
+            <div class="chart-container">
+                <canvas id="rainDayChart"></canvas>
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <h2>Température de l'air — évolution horaire</h2>
+
+            <div class="chart-container">
+                <canvas id="temperatureDayChart"></canvas>
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <h2>Luminosité — couverture nuageuse</h2>
+
+            <div class="chart-container">
+                <canvas id="cloudDayChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- TABLEAU COMBINE -->
+
+    <h2 class="section-title" id="combinedSection">
+        📋 CONDITIONS HEURE PAR HEURE
+    </h2>
+
+    <div class="panel">
+
+        <h2>Marées, météo et conditions marines</h2>
+
+        <div class="table-scroll">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Heure</th>
+                        <th>Météo</th>
+                        <th>Marée</th>
+                        <th>Vent</th>
+                        <th>Direction vent</th>
+                        <th>Rafales</th>
+                        <th>Pluie</th>
+                        <th>Vagues</th>
+                        <th>Houle</th>
+                        <th>Période</th>
+                        <th>Direction houle</th>
+                        <th>Courant</th>
+                        <th>Direction courant</th>
+                        <th>Air</th>
+                        <th>Eau</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="combinedTable"></tbody>
+
+            </table>
+
+        </div>
+
+        <p class="notice">
+            Les lignes vertes correspondent exclusivement
+            aux créneaux préférentiels de marée.
+            Faites défiler le tableau horizontalement
+            pour consulter toutes les données.
+        </p>
+
+    </div>
+
+    <!-- HISTORIQUE -->
+
+    <h2 class="section-title" id="historySection">
+        📊 HISTORIQUE ET PRÉVISIONS
+    </h2>
+
+    <div class="panel">
+
+        <h2>Période étudiée : 21 jours</h2>
+
+        <p class="history-legend">
+
+            14 jours historiques + aujourd'hui
+            et 6 jours de prévisions.<br>
+
+            Fond gris : historique.<br>
+            Fond bleu : journée actuelle et prévisions.<br>
+            Trait blanc : début de la journée actuelle.
+
+        </p>
+
+    </div>
+
+    <div id="marineHistory" hidden>
+
+        <div class="panel">
+
+            <h2>Historique des vagues et de la houle</h2>
+
+            <div class="chart-container">
                 <canvas id="waveHistoryChart"></canvas>
             </div>
 
             <p class="notice">
                 Maximum quotidien des hauteurs significatives
-                prévues ou archivées par les modèles.
+                de vagues, de houle et de mer du vent.
             </p>
 
         </div>
@@ -646,115 +725,127 @@ footer {
 
             <h2>Historique de la période de houle</h2>
 
-            <div class="marine-chart">
+            <div class="chart-container">
                 <canvas id="periodHistoryChart"></canvas>
             </div>
 
-            <p class="notice">
-                Une houle de longue période peut affecter
-                les fonds plus profondément qu'une houle
-                courte de hauteur comparable.
-            </p>
-
         </div>
 
         <div class="panel">
 
-            <h2>Évolution de la température de l'eau</h2>
+            <h2>Historique de la température de l'eau</h2>
 
-            <div class="marine-chart">
-                <canvas id="temperatureHistoryChart"></canvas>
+            <div class="chart-container">
+                <canvas id="waterHistoryChart"></canvas>
             </div>
 
         </div>
 
         <div class="panel">
 
-            <h2>Évolution des courants marins</h2>
+            <h2>Historique des courants marins</h2>
 
-            <div class="marine-chart">
+            <div class="chart-container">
                 <canvas id="currentHistoryChart"></canvas>
             </div>
 
-            <p class="notice">
-                Courants modélisés à une résolution
-                géographique limitée. Ils ne représentent
-                pas nécessairement les courants locaux
-                autour des pointes, rochers ou passes.
-            </p>
-
         </div>
-
-        <!-- ANALYSE HISTORIQUE -->
 
         <div class="panel">
 
             <h2>🔍 Analyse des conditions marines récentes</h2>
 
-            <p class="notice">
-                Indicateurs calculés sur les heures précédant
-                le moment actuel.
-            </p>
+            <div class="grid" id="marineRecentCards"></div>
 
-            <div class="grid">
+            <p class="analysis" id="marineAnalysis"></p>
 
-                <div class="card">
-                    <div class="label">Houle maximale — 24 h</div>
-                    <div class="value" id="swell24">--</div>
-                </div>
+        </div>
 
-                <div class="card">
-                    <div class="label">Houle maximale — 72 h</div>
-                    <div class="value" id="swell72">--</div>
-                </div>
+    </div>
 
-                <div class="card">
-                    <div class="label">Houle maximale — 7 jours</div>
-                    <div class="value" id="swell7">--</div>
-                </div>
+    <div id="weatherHistory" hidden>
 
-                <div class="card">
-                    <div class="label">Houle maximale — 14 jours</div>
-                    <div class="value" id="swell14">--</div>
-                </div>
+        <div class="panel">
 
-                <div class="card">
-                    <div class="label">Jours de faible agitation</div>
-                    <div class="value" id="calmDays">--</div>
-                    <div class="subvalue" id="calmDaysCoverage">
-                        Vagues maximales ≤ 0,5 m
-                    </div>
-                </div>
+            <h2>Historique du vent et des rafales</h2>
 
-                <div class="card">
-                    <div class="label">
-                        Indice relatif de houle — 72 h
-                    </div>
-                    <div class="value" id="waveEnergy">--</div>
-                    <div class="subvalue">
-                        Moyenne de H² × T (m²·s)
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="label">
-                        Direction dominante — 72 h
-                    </div>
-                    <div class="value" id="recentSwellDirection">--</div>
-                </div>
-
-                <div class="card">
-                    <div class="label">
-                        Évolution thermique — 7 jours
-                    </div>
-                    <div class="value" id="temperatureTrend">--</div>
-                </div>
-
+            <div class="chart-container">
+                <canvas id="windHistoryChart"></canvas>
             </div>
 
-            <h3>Synthèse automatique</h3>
+        </div>
 
-            <p id="marineAnalysis"></p>
+        <div class="panel">
+
+            <h2>Direction dominante du vent</h2>
+
+            <div class="chart-container">
+                <canvas id="directionHistoryChart"></canvas>
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <h2>Historique des précipitations</h2>
+
+            <div class="chart-container">
+                <canvas id="rainHistoryChart"></canvas>
+            </div>
+
+            <p class="notice">
+                Cumul quotidien des précipitations.
+            </p>
+
+        </div>
+
+        <div class="panel">
+
+            <h2>Historique de la pression atmosphérique</h2>
+
+            <div class="chart-container">
+                <canvas id="pressureHistoryChart"></canvas>
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <h2>Historique de la température de l'air</h2>
+
+            <div class="chart-container">
+                <canvas id="airHistoryChart"></canvas>
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <h2>Historique de la couverture nuageuse</h2>
+
+            <div class="chart-container">
+                <canvas id="cloudHistoryChart"></canvas>
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <h2>Historique du rayonnement solaire</h2>
+
+            <div class="chart-container">
+                <canvas id="solarHistoryChart"></canvas>
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <h2>🔍 Analyse météorologique récente</h2>
+
+            <div class="grid" id="weatherRecentCards"></div>
+
+            <p class="analysis" id="weatherAnalysis"></p>
 
         </div>
 
@@ -774,10 +865,6 @@ footer {
                 Tide Data
             </a>.
 
-            Les prévisions de marée correspondent
-            au port de référence et non exactement
-            au spot sélectionné.
-
             <br><br>
 
             Conditions marines :
@@ -786,29 +873,34 @@ footer {
                 Open-Meteo Marine
             </a>.
 
-            Modèles issus notamment de Météo-France,
-            Copernicus Marine Service, ECMWF,
-            DWD et NOAA.
+            <br><br>
+
+            Météo atmosphérique :
+            <a href="https://open-meteo.com/en/docs"
+               target="_blank" rel="noopener">
+                Open-Meteo Weather
+            </a>.
 
             <br><br>
 
-            Les données historiques sont des données
-            de modèles archivées et non des mesures
-            physiques réalisées sur le spot.
+            Les données historiques proviennent de modèles
+            météorologiques archivés et ne sont pas nécessairement
+            des observations réalisées sur le spot.
 
-            La résolution des modèles marins peut être
-            insuffisante à proximité du littoral.
+            Les prévisions de marée concernent le port
+            de référence.
 
-            La température affichée est celle de surface.
+            Les courants locaux et les conditions réelles
+            peuvent différer sensiblement des modèles.
 
-            Les courants locaux peuvent être sensiblement
-            différents des courants modélisés.
+            La visibilité atmosphérique n'est pas
+            la visibilité sous-marine.
 
-            Un fort coefficient de marée ne garantit
-            pas une bonne chasse.
+            Une pleine mer ne correspond pas nécessairement
+            à une étale de courant.
 
-            Les créneaux verts et les indicateurs
-            ne constituent pas une garantie de sécurité.
+            Les indicateurs et créneaux verts ne constituent
+            pas une garantie de sécurité.
 
             Ne pas utiliser pour la navigation.
 
@@ -821,7 +913,9 @@ footer {
 </div>
 
 <footer>
-    PROJECT SPEAR V1.5 — MARINE INTELLIGENCE
+
+    PROJECT SPEAR V1.6 — WEATHER & MARINE INTELLIGENCE
+
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -832,7 +926,8 @@ footer {
 // CONFIGURATION
 // ========================================
 
-const API_KEY = 'mk_5ff3981e-e002-479d-ae26-f82f9a2e2c99';
+const API_KEY =
+    'mk_5ff3981e-e002-479d-ae26-f82f9a2e2c99';
 
 const API_BASE =
     'https://project-spear-api.jean-lesage.workers.dev';
@@ -840,11 +935,16 @@ const API_BASE =
 const MARINE_API =
     'https://marine-api.open-meteo.com/v1/marine';
 
+const WEATHER_API =
+    'https://api.open-meteo.com/v1/forecast';
+
 const TIMEZONE = 'Europe/Paris';
 
 const CACHE_PREFIX = 'project_spear_v13_';
 
-const CACHE_DURATION = 24 * 60 * 60 * 1000;
+const TIDE_CACHE_DURATION = 24 * 60 * 60 * 1000;
+
+const WEATHER_CACHE_DURATION = 30 * 60 * 1000;
 
 const MARINE_CACHE_DURATION = 30 * 60 * 1000;
 
@@ -871,6 +971,29 @@ const MARINE_VARIABLES = [
 
 ];
 
+const WEATHER_VARIABLES = [
+
+    'temperature_2m',
+    'apparent_temperature',
+
+    'wind_speed_10m',
+    'wind_direction_10m',
+    'wind_gusts_10m',
+
+    'precipitation',
+    'precipitation_probability',
+
+    'pressure_msl',
+
+    'cloud_cover',
+    'shortwave_radiation',
+    'visibility',
+
+    'weather_code',
+    'is_day'
+
+];
+
 
 // ========================================
 // CARTOGRAPHIE
@@ -881,8 +1004,11 @@ const satellite = L.tileLayer(
     'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
 
     {
+
         maxZoom: 19,
+
         attribution: 'Esri World Imagery'
+
     }
 
 );
@@ -892,11 +1018,15 @@ const seamarks = L.tileLayer(
     'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
 
     {
+
         maxNativeZoom: 18,
+
         maxZoom: 19,
+
         attribution: 'OpenSeaMap',
-        opacity: 1,
+
         zIndex: 10
+
     }
 
 );
@@ -904,12 +1034,17 @@ const seamarks = L.tileLayer(
 const map = L.map('map', {
 
     center: [46.5, 2.5],
+
     zoom: 6,
+
     maxZoom: 19,
 
     layers: [
+
         satellite,
+
         seamarks
+
     ]
 
 });
@@ -917,6 +1052,7 @@ const map = L.map('map', {
 L.control.scale({
 
     imperial: false,
+
     metric: true
 
 }).addTo(map);
@@ -927,52 +1063,429 @@ L.control.scale({
 // ========================================
 
 let marker = null;
-let tideChart = null;
-let harbors = [];
-let selectedHarbor = null;
-let selectedSpot = null;
 
-let spotRequestId = 0;
-let tideRequestId = 0;
+let harbors = [];
 
 let harborPromise = null;
 
+let selectedHarbor = null;
+
+let selectedSpot = null;
+
+let spotRequestId = 0;
+
+let tideRequestId = 0;
+
 let marineData = null;
-let marineCharts = {};
+
+let weatherData = null;
+
+let tideData = null;
+
 let selectedWindows = [];
 
-const daySelector =
-    document.getElementById('daySelector');
+let charts = {};
 
-const portSelector =
-    document.getElementById('portSelector');
+const $ = id => document.getElementById(id);
 
-const statusElement =
-    document.getElementById('status');
+const daySelector = $('daySelector');
 
-const marineStatus =
-    document.getElementById('marineStatus');
+const portSelector = $('portSelector');
 
-const tideStatus =
-    document.getElementById('tideStatus');
+
+// ========================================
+// OUTILS GENERAUX
+// ========================================
 
 function setText(id, text) {
 
-    document.getElementById(id).textContent = text;
+    $(id).textContent = text;
+
+}
+
+function show(id) {
+
+    $(id).hidden = false;
+
+}
+
+function hide(id) {
+
+    $(id).hidden = true;
+
+}
+
+function numbers(values) {
+
+    return values.filter(Number.isFinite);
+
+}
+
+function avg(values) {
+
+    const valid = numbers(values);
+
+    return valid.length
+
+        ? valid.reduce((a, b) => a + b, 0) / valid.length
+
+        : null;
+
+}
+
+function max(values) {
+
+    const valid = numbers(values);
+
+    return valid.length
+
+        ? Math.max(...valid)
+
+        : null;
+
+}
+
+function min(values) {
+
+    const valid = numbers(values);
+
+    return valid.length
+
+        ? Math.min(...valid)
+
+        : null;
+
+}
+
+function sum(values) {
+
+    if (!values.length ||
+
+        !values.every(Number.isFinite)) {
+
+        return null;
+
+    }
+
+    return values.reduce((a, b) => a + b, 0);
+
+}
+
+function fmt(value, unit = '', decimals = 1) {
+
+    return Number.isFinite(value)
+
+        ? value.toFixed(decimals) +
+
+            (unit ? ' ' + unit : '')
+
+        : 'N/D';
+
+}
+
+function signed(value, unit, decimals = 1) {
+
+    if (!Number.isFinite(value)) return 'N/D';
+
+    return (value > 0 ? '+' : '') +
+
+        fmt(value, unit, decimals);
+
+}
+
+function compass(degrees) {
+
+    if (!Number.isFinite(degrees)) return 'N/D';
+
+    const directions = [
+
+        'N', 'NNE', 'NE', 'ENE',
+
+        'E', 'ESE', 'SE', 'SSE',
+
+        'S', 'SSO', 'SO', 'OSO',
+
+        'O', 'ONO', 'NO', 'NNO'
+
+    ];
+
+    const normalized =
+
+        (degrees % 360 + 360) % 360;
+
+    return directions[
+
+        Math.round(normalized / 22.5) % 16
+
+    ] + ' (' + Math.round(normalized) + '°)';
+
+}
+
+function circularMean(values, weights = null) {
+
+    let x = 0;
+
+    let y = 0;
+
+    let total = 0;
+
+    values.forEach((value, i) => {
+
+        if (!Number.isFinite(value)) return;
+
+        const weight = weights ? weights[i] : 1;
+
+        if (!Number.isFinite(weight) ||
+
+            weight <= 0) return;
+
+        const radians = value * Math.PI / 180;
+
+        x += Math.cos(radians) * weight;
+
+        y += Math.sin(radians) * weight;
+
+        total += weight;
+
+    });
+
+    if (!total) return null;
+
+    if (Math.hypot(x, y) / total < 0.1) {
+
+        return null;
+
+    }
+
+    return (
+
+        Math.atan2(y, x) * 180 / Math.PI + 360
+
+    ) % 360;
 
 }
 
 
 // ========================================
-// CACHE LOCAL
+// CARTES D'INDICATEURS
 // ========================================
 
-function getCache(key, duration = CACHE_DURATION) {
+function renderCards(id, cards) {
+
+    const container = $(id);
+
+    container.innerHTML = '';
+
+    cards.forEach(item => {
+
+        const card = document.createElement('div');
+
+        card.className = 'card';
+
+        const label = document.createElement('div');
+
+        label.className = 'label';
+
+        label.textContent = item.label;
+
+        card.appendChild(label);
+
+        const value = document.createElement('div');
+
+        value.className = 'value';
+
+        value.textContent = item.value;
+
+        if (item.color) {
+
+            value.style.color = item.color;
+
+        }
+
+        card.appendChild(value);
+
+        if (item.sub) {
+
+            const sub = document.createElement('div');
+
+            sub.className = 'subvalue';
+
+            sub.textContent = item.sub;
+
+            card.appendChild(sub);
+
+        }
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+// ========================================
+// DATES ET HEURES
+// ========================================
+
+function localDate(timestamp) {
+
+    const parts = new Intl.DateTimeFormat('fr-FR', {
+
+        timeZone: TIMEZONE,
+
+        year: 'numeric',
+
+        month: '2-digit',
+
+        day: '2-digit'
+
+    }).formatToParts(new Date(timestamp));
+
+    const get = type =>
+
+        parts.find(p => p.type === type).value;
+
+    return get('year') + '-' +
+
+           get('month') + '-' +
+
+           get('day');
+
+}
+
+function localTime(timestamp) {
+
+    return new Intl.DateTimeFormat('fr-FR', {
+
+        timeZone: TIMEZONE,
+
+        hour: '2-digit',
+
+        minute: '2-digit',
+
+        hourCycle: 'h23'
+
+    }).format(new Date(timestamp));
+
+}
+
+function shiftDate(date, days) {
+
+    const d = new Date(date + 'T12:00:00Z');
+
+    d.setUTCDate(d.getUTCDate() + days);
+
+    return d.toISOString().slice(0, 10);
+
+}
+
+function formatDay(date) {
+
+    return new Date(
+
+        date + 'T12:00:00Z'
+
+    ).toLocaleDateString('fr-FR', {
+
+        timeZone: TIMEZONE,
+
+        weekday: 'long',
+
+        day: 'numeric',
+
+        month: 'long'
+
+    });
+
+}
+
+function timeToMinutes(time) {
+
+    if (!/^\d{2}:\d{2}$/.test(time || '')) {
+
+        return NaN;
+
+    }
+
+    const [h, m] = time.split(':').map(Number);
+
+    if (h > 24 || m > 59 ||
+
+        (h === 24 && m !== 0)) {
+
+        return NaN;
+
+    }
+
+    return h * 60 + m;
+
+}
+
+function formatMinutes(minutes) {
+
+    const rounded = Math.round(minutes);
+
+    if (rounded === 1440) return '24:00';
+
+    return String(
+
+        Math.floor(rounded / 60)
+
+    ).padStart(2, '0') + ':' +
+
+    String(rounded % 60).padStart(2, '0');
+
+}
+
+function populateDays() {
+
+    daySelector.innerHTML = '';
+
+    const today = localDate(Date.now());
+
+    for (let i = 0; i < 7; i++) {
+
+        const date = shiftDate(today, i);
+
+        const option = document.createElement('option');
+
+        option.value = date;
+
+        option.textContent = formatDay(date);
+
+        daySelector.appendChild(option);
+
+    }
+
+}
+
+function historyDates() {
+
+    const today = localDate(Date.now());
+
+    return Array.from(
+
+        { length: 21 },
+
+        (_, i) => shiftDate(today, i - 14)
+
+    );
+
+}
+
+
+// ========================================
+// CACHE
+// ========================================
+
+function getCache(key, duration) {
 
     try {
 
         const raw = localStorage.getItem(
+
             CACHE_PREFIX + key
+
         );
 
         if (!raw) return null;
@@ -981,9 +1494,7 @@ function getCache(key, duration = CACHE_DURATION) {
 
         if (Date.now() - cached.timestamp > duration) {
 
-            localStorage.removeItem(
-                CACHE_PREFIX + key
-            );
+            localStorage.removeItem(CACHE_PREFIX + key);
 
             return null;
 
@@ -1010,6 +1521,7 @@ function setCache(key, data) {
             JSON.stringify({
 
                 timestamp: Date.now(),
+
                 data: data
 
             })
@@ -1026,16 +1538,72 @@ function setCache(key, data) {
 
 
 // ========================================
-// REQUETES TIDE DATA
+// REQUETES API
 // ========================================
 
-async function apiRequest(endpoint) {
+async function requestJSON(url, options = {}) {
 
-    const cached = getCache(endpoint);
+    const response = await fetch(url, options);
+
+    if (!response.ok) {
+
+        const error = await response.json()
+
+            .catch(() => null);
+
+        if (response.status === 429) {
+
+            throw new Error('Quota API atteint.');
+
+        }
+
+        if (response.status === 401) {
+
+            throw new Error('Clé API invalide.');
+
+        }
+
+        throw new Error(
+
+            error?.reason ||
+
+            error?.error ||
+
+            'Erreur HTTP ' + response.status
+
+        );
+
+    }
+
+    const data = await response.json();
+
+    if (data.error) {
+
+        throw new Error(
+
+            data.reason || String(data.error)
+
+        );
+
+    }
+
+    return data;
+
+}
+
+async function tideRequest(endpoint) {
+
+    const cached = getCache(
+
+        endpoint,
+
+        TIDE_CACHE_DURATION
+
+    );
 
     if (cached !== null) return cached;
 
-    const response = await fetch(
+    const data = await requestJSON(
 
         API_BASE + endpoint,
 
@@ -1050,40 +1618,6 @@ async function apiRequest(endpoint) {
         }
 
     );
-
-    if (response.status === 401) {
-
-        throw new Error('Clé API invalide.');
-
-    }
-
-    if (response.status === 403) {
-
-        throw new Error('Accès Tide Data refusé.');
-
-    }
-
-    if (response.status === 429) {
-
-        throw new Error('Quota Tide Data atteint.');
-
-    }
-
-    if (!response.ok) {
-
-        throw new Error(
-            'Erreur Tide Data : ' + response.status
-        );
-
-    }
-
-    const data = await response.json();
-
-    if (data.error) {
-
-        throw new Error(data.error);
-
-    }
 
     setCache(endpoint, data);
 
@@ -1102,32 +1636,33 @@ async function loadHarbors() {
 
     if (!harborPromise) {
 
-        harborPromise = apiRequest('/harbors')
+        harborPromise = tideRequest('/harbors')
 
             .then(data => {
 
                 if (!Array.isArray(data.harbors)) {
 
                     throw new Error(
+
                         'Catalogue des ports indisponible.'
+
                     );
 
                 }
 
                 harbors = data.harbors.filter(port =>
 
-                    port.id &&
-                    port.name &&
+                    port.id && port.name &&
+
                     Number.isFinite(port.lat) &&
+
                     Number.isFinite(port.lon)
 
                 );
 
                 if (!harbors.length) {
 
-                    throw new Error(
-                        'Aucun port disponible.'
-                    );
+                    throw new Error('Aucun port disponible.');
 
                 }
 
@@ -1171,8 +1706,7 @@ function populatePorts() {
 
     sorted.forEach(port => {
 
-        const option =
-            document.createElement('option');
+        const option = document.createElement('option');
 
         option.value = port.id;
 
@@ -1196,271 +1730,27 @@ function populatePorts() {
 
 function updatePortInfo() {
 
+    if (!selectedHarbor) return;
+
     const distance = harborDistance(selectedHarbor);
 
     setText('portName', selectedHarbor.name);
 
-    let text =
+    setText(
 
-        'Distance du spot à vol d’oiseau : ' +
+        'portDistance',
 
-        distance.toFixed(1) + ' km';
+        'Distance à vol d’oiseau : ' +
 
-    if (distance > 30) {
+        distance.toFixed(1) + ' km' +
 
-        text +=
+        (distance > 30
 
-            ' — Port éloigné : représentativité locale incertaine.';
+            ? ' — Port éloigné : représentativité incertaine.'
 
-    }
+            : '')
 
-    setText('portDistance', text);
-
-}
-
-
-// ========================================
-// DATES ET HEURES
-// ========================================
-
-function localDate(timestamp) {
-
-    const parts = new Intl.DateTimeFormat('fr-FR', {
-
-        timeZone: TIMEZONE,
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
-
-    }).formatToParts(new Date(timestamp));
-
-    const get = type =>
-
-        parts.find(p => p.type === type).value;
-
-    return get('year') + '-' +
-
-           get('month') + '-' +
-
-           get('day');
-
-}
-
-function shiftDate(date, days) {
-
-    const d = new Date(date + 'T12:00:00Z');
-
-    d.setUTCDate(d.getUTCDate() + days);
-
-    return d.toISOString().slice(0, 10);
-
-}
-
-function formatDay(date) {
-
-    return new Date(
-
-        date + 'T12:00:00Z'
-
-    ).toLocaleDateString('fr-FR', {
-
-        timeZone: TIMEZONE,
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long'
-
-    });
-
-}
-
-function timeToMinutes(time) {
-
-    if (!/^\d{2}:\d{2}$/.test(time)) return NaN;
-
-    const [hours, minutes] =
-        time.split(':').map(Number);
-
-    if (
-
-        hours > 24 ||
-        minutes > 59 ||
-        (hours === 24 && minutes !== 0)
-
-    ) {
-
-        return NaN;
-
-    }
-
-    return hours * 60 + minutes;
-
-}
-
-function formatMinutes(minutes) {
-
-    const rounded = Math.round(minutes);
-
-    if (rounded === 1440) return '24:00';
-
-    const h = Math.floor(rounded / 60);
-
-    const m = rounded % 60;
-
-    return String(h).padStart(2, '0') + ':' +
-
-           String(m).padStart(2, '0');
-
-}
-
-function localTime(timestamp) {
-
-    return new Intl.DateTimeFormat('fr-FR', {
-
-        timeZone: TIMEZONE,
-        hour: '2-digit',
-        minute: '2-digit',
-        hourCycle: 'h23'
-
-    }).format(new Date(timestamp));
-
-}
-
-function populateDays() {
-
-    const today = localDate(Date.now());
-
-    daySelector.innerHTML = '';
-
-    for (let i = 0; i < 7; i++) {
-
-        const date = shiftDate(today, i);
-
-        const option =
-            document.createElement('option');
-
-        option.value = date;
-
-        option.textContent = formatDay(date);
-
-        daySelector.appendChild(option);
-
-    }
-
-}
-
-
-// ========================================
-// OUTILS STATISTIQUES
-// ========================================
-
-function validNumbers(values) {
-
-    return values.filter(Number.isFinite);
-
-}
-
-function average(values) {
-
-    const valid = validNumbers(values);
-
-    if (!valid.length) return null;
-
-    return valid.reduce((a, b) => a + b, 0)
-
-        / valid.length;
-
-}
-
-function maximum(values) {
-
-    const valid = validNumbers(values);
-
-    return valid.length ? Math.max(...valid) : null;
-
-}
-
-function minimum(values) {
-
-    const valid = validNumbers(values);
-
-    return valid.length ? Math.min(...valid) : null;
-
-}
-
-function formatValue(value, unit, decimals = 2) {
-
-    if (!Number.isFinite(value)) return 'N/D';
-
-    return value.toFixed(decimals) + ' ' + unit;
-
-}
-
-function compassDirection(degrees) {
-
-    if (!Number.isFinite(degrees)) return 'N/D';
-
-    const directions = [
-
-        'N', 'NNE', 'NE', 'ENE',
-        'E', 'ESE', 'SE', 'SSE',
-        'S', 'SSO', 'SO', 'OSO',
-        'O', 'ONO', 'NO', 'NNO'
-
-    ];
-
-    const index = Math.round(
-
-        ((degrees % 360 + 360) % 360) / 22.5
-
-    ) % 16;
-
-    return directions[index] +
-
-        ' (' + Math.round(degrees) + '°)';
-
-}
-
-function circularMean(values, weights = null) {
-
-    let x = 0;
-    let y = 0;
-    let totalWeight = 0;
-
-    values.forEach((value, i) => {
-
-        if (!Number.isFinite(value)) return;
-
-        const weight = weights
-
-            ? weights[i]
-
-            : 1;
-
-        if (!Number.isFinite(weight) || weight <= 0) return;
-
-        const radians = value * Math.PI / 180;
-
-        x += Math.cos(radians) * weight;
-
-        y += Math.sin(radians) * weight;
-
-        totalWeight += weight;
-
-    });
-
-    if (totalWeight === 0) return null;
-
-    if (Math.hypot(x, y) / totalWeight < 0.1) {
-
-        return null;
-
-    }
-
-    return (
-
-        Math.atan2(y, x) * 180 / Math.PI + 360
-
-    ) % 360;
+    );
 
 }
 
@@ -1471,36 +1761,35 @@ function circularMean(values, weights = null) {
 
 map.on('click', async function(e) {
 
-    const currentId = ++spotRequestId;
+    const id = ++spotRequestId;
 
     ++tideRequestId;
 
     selectedSpot = {
 
         lat: e.latlng.lat,
+
         lon: e.latlng.lng
 
     };
 
     marineData = null;
 
+    weatherData = null;
+
+    tideData = null;
+
     selectedHarbor = null;
 
     selectedWindows = [];
 
-    destroyMarineCharts();
-
-    if (tideChart) {
-
-        tideChart.destroy();
-
-        tideChart = null;
-
-    }
+    destroyCharts();
 
     if (marker) map.removeLayer(marker);
 
     marker = L.marker(e.latlng).addTo(map);
+
+    marker.bindPopup('Spot sélectionné').openPopup();
 
     setText(
 
@@ -1512,8 +1801,6 @@ map.on('click', async function(e) {
 
     );
 
-    marker.bindPopup('Spot sélectionné').openPopup();
-
     populateDays();
 
     portSelector.innerHTML = '';
@@ -1522,57 +1809,81 @@ map.on('click', async function(e) {
 
     setText('portDistance', '--');
 
-    resetTideCards();
+    resetTide();
 
-    document.getElementById('report').hidden = false;
+    [
 
-    document.getElementById('dayReport').hidden = true;
+        'dayReport',
 
-    document.getElementById('marineReport').hidden = true;
+        'marineReport',
 
-    statusElement.textContent =
+        'weatherReport',
 
-        'Spot sélectionné';
+        'marineHistory',
 
-    tideStatus.textContent =
+        'weatherHistory'
 
-        'Recherche du port de référence...';
+    ].forEach(hide);
 
-    marineStatus.textContent =
+    $('combinedTable').innerHTML = '';
 
-        'Chargement des données Open-Meteo Marine...';
+    show('report');
 
-    // Les deux services fonctionnent indépendamment.
+    setText('status', 'Spot sélectionné');
 
-    loadMarineData(
+    setText(
 
-        { ...selectedSpot },
+        'tideStatus',
 
-        currentId
+        'Recherche du port de référence...'
 
     );
+
+    setText(
+
+        'marineStatus',
+
+        'Chargement des conditions marines...'
+
+    );
+
+    setText(
+
+        'weatherStatus',
+
+        'Chargement de la météo atmosphérique...'
+
+    );
+
+    const spot = { ...selectedSpot };
+
+    // Les trois services fonctionnent indépendamment.
+
+    loadMarine(spot, id);
+
+    loadWeather(spot, id);
 
     try {
 
         await loadHarbors();
 
-        if (currentId !== spotRequestId) return;
+        if (id !== spotRequestId) return;
 
         populatePorts();
 
-        loadSelectedDay();
+        loadTideDay();
 
     } catch (error) {
 
-        if (currentId !== spotRequestId) return;
+        if (id !== spotRequestId) return;
 
-        tideStatus.textContent = error.message;
+        setText('tideStatus', error.message);
 
     }
 
 });
 
-portSelector.addEventListener('change', function() {
+portSelector.addEventListener('change', () => {
 
     selectedHarbor = harbors.find(
 
@@ -1584,28 +1895,56 @@ portSelector.addEventListener('change', function() {
 
     updatePortInfo();
 
-    loadSelectedDay();
+    loadTideDay();
 
 });
 
-daySelector.addEventListener('change', function() {
+daySelector.addEventListener('change', () => {
+
+    tideData = null;
 
     selectedWindows = [];
 
     renderMarineDay();
 
-    loadSelectedDay();
+    renderWeatherDay();
+
+    renderCombinedTable();
+
+    loadTideDay();
 
 });
 
 
 // ========================================
-// RECUPERATION DES MAREES
+// MAREES
 // ========================================
+
+function resetTide() {
+
+    [
+
+        'coefficient',
+
+        'maxHeight',
+
+        'minHeight',
+
+        'tidalRange',
+
+        'tideState'
+
+    ].forEach(id => setText(id, '--'));
+
+    setText('coefficientComment', '');
+
+    $('coefficient').style.color = '#ffffff';
+
+}
 
 function fetchTides(port, date, curve = false) {
 
-    return apiRequest(
+    return tideRequest(
 
         '/tides/' + encodeURIComponent(port.id) +
 
@@ -1617,79 +1956,53 @@ function fetchTides(port, date, curve = false) {
 
 }
 
-function resetTideCards() {
-
-    [
-
-        'coefficient',
-        'maxHeight',
-        'minHeight',
-        'tidalRange',
-        'tideState'
-
-    ].forEach(id => {
-
-        setText(id, '--');
-
-    });
-
-    document.getElementById('coefficient').style.color =
-
-        '#ffffff';
-
-    setText('coefficientComment', '');
-
-}
-
-async function loadSelectedDay() {
+async function loadTideDay() {
 
     if (!selectedHarbor) return;
 
-    const currentId = ++tideRequestId;
+    const id = ++tideRequestId;
 
-    const currentSpotId = spotRequestId;
-
-    const date = daySelector.value;
+    const spotId = spotRequestId;
 
     const port = selectedHarbor;
 
+    const date = daySelector.value;
+
+    tideData = null;
+
     selectedWindows = [];
+
+    resetTide();
+
+    hide('dayReport');
 
     renderMarineDay();
 
-    document.getElementById('dayReport').hidden = true;
+    renderWeatherDay();
 
-    resetTideCards();
+    renderCombinedTable();
 
-    tideStatus.textContent =
+    setText(
 
-        'Récupération des marées de ' + port.name + '...';
+        'tideStatus',
+
+        'Chargement des marées de ' + port.name + '...'
+
+    );
 
     try {
 
         const today = await fetchTides(port, date, true);
 
-        if (
+        if (id !== tideRequestId ||
 
-            currentId !== tideRequestId ||
+            spotId !== spotRequestId) return;
 
-            currentSpotId !== spotRequestId
+        if (!Array.isArray(today.heights) ||
 
-        ) return;
+            !Array.isArray(today.tides)) {
 
-        if (
-
-            !Array.isArray(today.heights) ||
-
-            !Array.isArray(today.tides)
-
-        ) {
-
-            throw new Error(
-
-                'Courbe de marée indisponible.'
-
-            );
+            throw new Error('Données de marée indisponibles.');
 
         }
 
@@ -1701,13 +2014,9 @@ async function loadSelectedDay() {
 
         ]);
 
-        if (
+        if (id !== tideRequestId ||
 
-            currentId !== tideRequestId ||
-
-            currentSpotId !== spotRequestId
-
-        ) return;
+            spotId !== spotRequestId) return;
 
         const previous =
 
@@ -1724,18 +2033,28 @@ async function loadSelectedDay() {
         selectedWindows = calculateWindows(
 
             previous,
+
             today,
+
             next
 
         );
 
-        document.getElementById('dayReport').hidden = false;
+        tideData = today;
 
-        renderReport(today, selectedWindows);
+        show('dayReport');
+
+        renderTide(today);
 
         renderMarineDay();
 
-        tideStatus.textContent =
+        renderWeatherDay();
+
+        renderCombinedTable();
+
+        setText(
+
+            'tideStatus',
 
             'Prévisions disponibles — Tide Data — ' +
 
@@ -1743,33 +2062,39 @@ async function loadSelectedDay() {
 
             (!previous || !next
 
-                ? ' — Créneaux aux limites du jour potentiellement incomplets.'
+                ? ' — Créneaux de début ou fin de journée potentiellement incomplets.'
 
-                : '');
+                : '')
+
+        );
 
     } catch (error) {
 
-        if (
+        if (id !== tideRequestId ||
 
-            currentId !== tideRequestId ||
+            spotId !== spotRequestId) return;
 
-            currentSpotId !== spotRequestId
-
-        ) return;
-
-        document.getElementById('dayReport').hidden = true;
+        tideData = null;
 
         selectedWindows = [];
 
+        hide('dayReport');
+
+        resetTide();
+
+        setText(
+
+            'tideStatus',
+
+            'Marées indisponibles : ' + error.message
+
+        );
+
         renderMarineDay();
 
-        tideStatus.textContent =
+        renderWeatherDay();
 
-            'Impossible de charger les marées : ' +
-
-            error.message;
-
-        console.error(error);
+        renderCombinedTable();
 
     }
 
@@ -1784,9 +2109,9 @@ function calculateWindows(previous, today, next) {
 
     const events = [];
 
-    function addEvents(day, offset) {
+    function add(day, offset) {
 
-        if (!day || !Array.isArray(day.tides)) return;
+        if (!Array.isArray(day?.tides)) return;
 
         day.tides.forEach(event => {
 
@@ -1795,6 +2120,7 @@ function calculateWindows(previous, today, next) {
             if (!Number.isFinite(minutes)) return;
 
             if (!['pleine_mer', 'basse_mer']
+
                 .includes(event.type)) return;
 
             events.push({
@@ -1809,11 +2135,11 @@ function calculateWindows(previous, today, next) {
 
     }
 
-    addEvents(previous, -1440);
+    add(previous, -1440);
 
-    addEvents(today, 0);
+    add(today, 0);
 
-    addEvents(next, 1440);
+    add(next, 1440);
 
     events.sort((a, b) => a.minutes - b.minutes);
 
@@ -1825,21 +2151,15 @@ function calculateWindows(previous, today, next) {
 
         const high = events[i];
 
-        if (
+        if (low.type !== 'basse_mer' ||
 
-            low.type !== 'basse_mer' ||
+            high.type !== 'pleine_mer' ||
 
-            high.type !== 'pleine_mer'
-
-        ) continue;
-
-        if (high.minutes <= low.minutes) continue;
+            high.minutes <= low.minutes) continue;
 
         const start =
 
-            low.minutes +
-
-            (high.minutes - low.minutes) / 2;
+            (low.minutes + high.minutes) / 2;
 
         const end = high.minutes + 60;
 
@@ -1849,9 +2169,7 @@ function calculateWindows(previous, today, next) {
 
             start: Math.max(0, start),
 
-            end: Math.min(1440, end),
-
-            highTide: high.minutes
+            end: Math.min(1440, end)
 
         });
 
@@ -1861,76 +2179,82 @@ function calculateWindows(previous, today, next) {
 
 }
 
+function isPreferred(minutes) {
+
+    return selectedWindows.some(window =>
+
+        minutes >= window.start &&
+
+        minutes < window.end
+
+    );
+
+}
+
 
 // ========================================
-// ANALYSE DU COEFFICIENT
+// COEFFICIENT DE MAREE
 // ========================================
 
-function analyzeCoefficient(coefficient) {
+function analyzeCoefficient(value) {
 
-    if (
+    if (!Number.isFinite(value) ||
 
-        !Number.isFinite(coefficient) ||
-
-        coefficient < 20 ||
-
-        coefficient > 120
-
-    ) {
+        value < 20 || value > 120) {
 
         return {
 
-            comment: 'Coefficient non disponible.',
+            color: '#94a3b8',
 
-            color: '#94a3b8'
+            text: 'Coefficient non disponible.'
 
         };
 
     }
 
-    if (coefficient < 40) {
+    if (value < 40) {
 
         return {
 
-            comment: '🔴 Très faible coefficient — Faible amplitude.',
+            color: '#f87171',
 
-            color: '#f87171'
+            text: '🔴 Très faible coefficient — Faible amplitude.'
 
         };
 
     }
 
-    if (coefficient < 60) {
+    if (value < 60) {
 
         return {
 
-            comment: '🟠 Faible coefficient — Peu favorable selon votre préférence.',
+            color: '#fb923c',
 
-            color: '#fb923c'
+            text: '🟠 Faible coefficient — Peu favorable selon votre préférence.'
 
         };
 
     }
 
-    if (coefficient < 80) {
+    if (value < 80) {
 
         return {
 
-            comment: '🟡 Coefficient moyen — Conditions intermédiaires.',
+            color: '#facc15',
 
-            color: '#facc15'
+            text: '🟡 Coefficient moyen — Conditions intermédiaires.'
 
         };
 
     }
 
-    if (coefficient < 100) {
+    if (value < 100) {
 
         return {
 
-            comment: '🟢 Fort coefficient — Favorable selon votre préférence. Attention aux courants.',
+            color: '#4ade80',
 
-            color: '#4ade80'
+            text: '🟢 Fort coefficient — Favorable selon votre préférence. Attention aux courants.'
 
         };
 
@@ -1938,39 +2262,11 @@ function analyzeCoefficient(coefficient) {
 
     return {
 
-        comment: '🟢 Très fort coefficient — Vigilance renforcée sur les courants.',
+        color: '#22c55e',
 
-        color: '#22c55e'
+        text: '🟢 Très fort coefficient — Vigilance renforcée sur les courants.'
 
     };
-
-}
-
-function displayCoefficient(coefficient) {
-
-    const result = analyzeCoefficient(coefficient);
-
-    setText(
-
-        'coefficient',
-
-        Number.isFinite(coefficient)
-
-            ? coefficient
-
-            : 'Non fourni'
-
-    );
-
-    setText('coefficientComment', result.comment);
-
-    document.getElementById('coefficient').style.color =
-
-        result.color;
-
-    document.getElementById('coefficientComment').style.color =
-
-        result.color;
 
 }
 
@@ -1979,9 +2275,9 @@ function displayCoefficient(coefficient) {
 // RAPPORT DE MAREE
 // ========================================
 
-function renderReport(data, windows) {
+function tidePoints(data) {
 
-    const heights = data.heights
+    return (data?.heights || [])
 
         .map(item => ({
 
@@ -1997,96 +2293,13 @@ function renderReport(data, windows) {
 
         .sort((a, b) => a.x - b.x);
 
-    const validHeights = heights
-
-        .map(item => item.y)
-
-        .filter(Number.isFinite);
-
-    if (!validHeights.length) {
-
-        throw new Error(
-
-            'Aucune hauteur de marée disponible.'
-
-        );
-
-    }
-
-    const events = data.tides
-
-        .filter(event =>
-
-            Number.isFinite(event.height_m) &&
-
-            Number.isFinite(timeToMinutes(event.time)) &&
-
-            ['pleine_mer', 'basse_mer'].includes(event.type)
-
-        )
-
-        .sort((a, b) =>
-
-            timeToMinutes(a.time) -
-
-            timeToMinutes(b.time)
-
-        );
-
-    const allHeights = [
-
-        ...validHeights,
-
-        ...events.map(event => event.height_m)
-
-    ];
-
-    const maxHeight = Math.max(...allHeights);
-
-    const minHeight = Math.min(...allHeights);
-
-    const range = maxHeight - minHeight;
-
-    displayCoefficient(data.coefficient);
-
-    setText('maxHeight', maxHeight.toFixed(2) + ' m');
-
-    setText('minHeight', minHeight.toFixed(2) + ' m');
-
-    setText('tidalRange', range.toFixed(2) + ' m');
-
-    updateTideState(heights);
-
-    updateTable(events);
-
-    updateChart(heights, events, windows);
-
-    displayWindows(windows);
-
-    updateAnalysis(data, range, events, windows);
-
 }
 
+function tideTrend(minutes) {
 
-// ========================================
-// TENDANCE DE MAREE
-// ========================================
+    if (!tideData) return 'N/D';
 
-function updateTideState(heights) {
-
-    if (daySelector.value !== localDate(Date.now())) {
-
-        setText('tideState', '—');
-
-        return;
-
-    }
-
-    const minutes = timeToMinutes(
-
-        localTime(Date.now())
-
-    );
+    const heights = tidePoints(tideData);
 
     const index = heights.findIndex(
 
@@ -2094,133 +2307,159 @@ function updateTideState(heights) {
 
     );
 
-    if (index < 1) {
-
-        setText('tideState', 'Indisponible');
-
-        return;
-
-    }
+    if (index < 1) return 'N/D';
 
     const before = heights[index - 1];
 
     const after = heights[index];
 
-    if (
+    if (!Number.isFinite(before.y) ||
 
-        !Number.isFinite(before.y) ||
-
-        !Number.isFinite(after.y)
-
-    ) {
-
-        setText('tideState', 'Indisponible');
-
-        return;
-
-    }
+        !Number.isFinite(after.y)) return 'N/D';
 
     const difference = after.y - before.y;
 
-    if (difference > 0.001) {
+    if (difference > 0.001) return '↗ Montante';
 
-        setText('tideState', '↗ Montante');
+    if (difference < -0.001) return '↘ Descendante';
 
-    } else if (difference < -0.001) {
-
-        setText('tideState', '↘ Descendante');
-
-    } else {
-
-        setText('tideState', '≈ Stable');
-
-    }
+    return '≈ Stable';
 
 }
 
+function renderTide(data) {
 
-// ========================================
-// TABLEAU DES MAREES
-// ========================================
+    const heights = tidePoints(data);
 
-function updateTable(events) {
+    const valid = numbers(heights.map(p => p.y));
 
-    const table = document.getElementById('tideTable');
+    if (!valid.length) {
 
-    table.innerHTML = '';
-
-    if (!events.length) {
-
-        table.innerHTML =
-
-            '<tr><td colspan="3">Aucun horaire disponible.</td></tr>';
-
-        return;
+        throw new Error('Aucune hauteur disponible.');
 
     }
 
+    const events = data.tides.filter(event =>
+
+        Number.isFinite(event.height_m) &&
+
+        Number.isFinite(timeToMinutes(event.time)) &&
+
+        ['pleine_mer', 'basse_mer'].includes(event.type)
+
+    ).sort((a, b) =>
+
+        timeToMinutes(a.time) -
+
+        timeToMinutes(b.time)
+
+    );
+
+    const allHeights = [
+
+        ...valid,
+
+        ...events.map(e => e.height_m)
+
+    ];
+
+    const high = max(allHeights);
+
+    const low = min(allHeights);
+
+    const range = high - low;
+
+    const rawCoefficient = data.coefficient;
+
+    const coefficient =
+
+        rawCoefficient !== null &&
+
+        rawCoefficient !== undefined &&
+
+        rawCoefficient !== ''
+
+            ? Number(rawCoefficient)
+
+            : null;
+
+    const analysis = analyzeCoefficient(coefficient);
+
+    setText('coefficient', fmt(coefficient, '', 0));
+
+    setText('coefficientComment', analysis.text);
+
+    $('coefficient').style.color = analysis.color;
+
+    $('coefficientComment').style.color = analysis.color;
+
+    setText('maxHeight', fmt(high, 'm', 2));
+
+    setText('minHeight', fmt(low, 'm', 2));
+
+    setText('tidalRange', fmt(range, 'm', 2));
+
+    setText(
+
+        'tideState',
+
+        daySelector.value === localDate(Date.now())
+
+            ? tideTrend(
+
+                timeToMinutes(localTime(Date.now()))
+
+            )
+
+            : '—'
+
+    );
+
+    const body = $('tideTable');
+
+    body.innerHTML = '';
+
     events.forEach(event => {
 
-        const row = document.createElement('tr');
+        const row = body.insertRow();
 
-        const high = event.type === 'pleine_mer';
+        const isHigh = event.type === 'pleine_mer';
 
         row.insertCell().textContent = event.time;
 
-        const typeCell = row.insertCell();
+        const type = row.insertCell();
 
-        typeCell.className = high ? 'high' : 'low';
-
-        typeCell.textContent = high
+        type.textContent = isHigh
 
             ? '▲ Pleine mer'
 
             : '▼ Basse mer';
 
+        type.className = isHigh ? 'high' : 'low';
+
         row.insertCell().textContent =
 
-            event.height_m.toFixed(2) + ' m';
-
-        table.appendChild(row);
+            fmt(event.height_m, 'm', 2);
 
     });
 
-}
+    const windows = $('favorableWindows');
 
+    windows.innerHTML = '';
 
-// ========================================
-// AFFICHAGE DES CRENEAUX
-// ========================================
+    if (!selectedWindows.length) {
 
-function displayWindows(windows) {
-
-    const container =
-
-        document.getElementById('favorableWindows');
-
-    container.innerHTML = '';
-
-    if (!windows.length) {
-
-        container.textContent =
-
-            'Aucun créneau identifiable.';
-
-        return;
+        windows.textContent = 'Aucun créneau identifiable.';
 
     }
 
-    windows.forEach(window => {
+    selectedWindows.forEach(window => {
 
         const duration = Math.round(
 
             window.end - window.start
 
         );
-
-        const hours = Math.floor(duration / 60);
-
-        const minutes = duration % 60;
 
         const card = document.createElement('div');
 
@@ -2238,9 +2477,11 @@ function displayWindows(windows) {
 
             <div class="window-description">
 
-                Durée : ${hours} h
+                Durée : ${Math.floor(duration / 60)} h
 
-                ${String(minutes).padStart(2, '0')}<br>
+                ${String(duration % 60).padStart(2, '0')}
+
+                <br>
 
                 Mi-marée montante → Pleine mer + 1 h
 
@@ -2248,7 +2489,1255 @@ function displayWindows(windows) {
 
         `;
 
-        container.appendChild(card);
+        windows.appendChild(card);
+
+    });
+
+    const highPoints = events
+
+        .filter(e => e.type === 'pleine_mer')
+
+        .map(e => ({
+
+            x: timeToMinutes(e.time),
+
+            y: e.height_m
+
+        }));
+
+    const lowPoints = events
+
+        .filter(e => e.type === 'basse_mer')
+
+        .map(e => ({
+
+            x: timeToMinutes(e.time),
+
+            y: e.height_m
+
+        }));
+
+    drawHourly(
+
+        'tideChart',
+
+        'Hauteur (m)',
+
+        [
+
+            {
+
+                ...dataset(
+
+                    "Hauteur d'eau",
+
+                    heights,
+
+                    '#38bdf8'
+
+                ),
+
+                pointRadius: 0,
+
+                fill: true,
+
+                backgroundColor: 'rgba(56,189,248,0.10)'
+
+            },
+
+            {
+
+                ...dataset('Pleine mer', highPoints, '#38bdf8'),
+
+                pointRadius: 6,
+
+                showLine: false
+
+            },
+
+            {
+
+                ...dataset('Basse mer', lowPoints, '#fbbf24'),
+
+                pointRadius: 6,
+
+                showLine: false
+
+            }
+
+        ],
+
+        false
+
+    );
+
+    setText(
+
+        'tideAnalysis',
+
+        'Les prévisions correspondent au port de ' +
+
+        selectedHarbor.name + ', situé à ' +
+
+        harborDistance(selectedHarbor).toFixed(1) +
+
+        ' km du spot. ' +
+
+        'Amplitude journalière : ' +
+
+        fmt(range, 'm', 2) + '. ' +
+
+        analysis.text + ' ' +
+
+        selectedWindows.length +
+
+        ' créneau(x) préférentiel(s) identifié(s). ' +
+
+        'La pleine mer ne correspond pas nécessairement ' +
+
+        'à une étale de courant.'
+
+    );
+
+}
+
+
+// ========================================
+// OPEN-METEO : NORMALISATION
+// ========================================
+
+function normalize(data, variables) {
+
+    if (!Array.isArray(data.hourly?.time)) {
+
+        throw new Error('Données horaires indisponibles.');
+
+    }
+
+    const hourly = data.hourly;
+
+    const rows = [];
+
+    hourly.time.forEach((timestamp, index) => {
+
+        if (!Number.isFinite(timestamp)) return;
+
+        const milliseconds = timestamp * 1000;
+
+        const row = {
+
+            timestamp: milliseconds,
+
+            date: localDate(milliseconds),
+
+            time: localTime(milliseconds)
+
+        };
+
+        variables.forEach(key => {
+
+            const value = hourly[key]?.[index];
+
+            row[key] = Number.isFinite(value)
+
+                ? value : null;
+
+        });
+
+        rows.push(row);
+
+    });
+
+    if (!rows.length) {
+
+        throw new Error('Aucune donnée disponible.');
+
+    }
+
+    return {
+
+        rows: rows,
+
+        units: data.hourly_units || {},
+
+        daily: data.daily || null,
+
+        latitude: data.latitude,
+
+        longitude: data.longitude
+
+    };
+
+}
+
+
+// ========================================
+// OPEN-METEO MARINE
+// ========================================
+
+async function loadMarine(spot, id) {
+
+    const key = 'marine_v16_' +
+
+        spot.lat.toFixed(4) + '_' +
+
+        spot.lon.toFixed(4) + '_' +
+
+        localDate(Date.now());
+
+    try {
+
+        let data = getCache(
+
+            key,
+
+            MARINE_CACHE_DURATION
+
+        );
+
+        if (!data) {
+
+            const params = new URLSearchParams({
+
+                latitude: spot.lat.toFixed(5),
+
+                longitude: spot.lon.toFixed(5),
+
+                hourly: MARINE_VARIABLES.join(','),
+
+                past_days: '14',
+
+                forecast_days: '7',
+
+                timezone: TIMEZONE,
+
+                timeformat: 'unixtime',
+
+                cell_selection: 'sea'
+
+            });
+
+            data = await requestJSON(
+
+                MARINE_API + '?' + params.toString()
+
+            );
+
+            if (!Array.isArray(data.hourly?.time)) {
+
+                throw new Error('Données marines absentes.');
+
+            }
+
+            setCache(key, data);
+
+        }
+
+        if (id !== spotRequestId) return;
+
+        marineData = normalize(
+
+            data,
+
+            MARINE_VARIABLES
+
+        );
+
+        const unit = String(
+
+            marineData.units.ocean_current_velocity || ''
+
+        ).toLowerCase();
+
+        marineData.rows.forEach(row => {
+
+            const value = row.ocean_current_velocity;
+
+            row.current_knots = null;
+
+            if (!Number.isFinite(value)) return;
+
+            if (unit === 'km/h') {
+
+                row.current_knots = value / 1.852;
+
+            } else if (unit === 'm/s') {
+
+                row.current_knots = value * 1.943844;
+
+            } else if (
+
+                ['kn', 'kt', 'knot', 'knots'].includes(unit)
+
+            ) {
+
+                row.current_knots = value;
+
+            } else if (unit === 'mph') {
+
+                row.current_knots = value / 1.150779;
+
+            }
+
+        });
+
+        show('marineReport');
+
+        show('marineHistory');
+
+        renderMarineDay();
+
+        renderMarineHistory();
+
+        renderMarineRecent();
+
+        renderCombinedTable();
+
+        setText(
+
+            'marineStatus',
+
+            'Open-Meteo Marine — Historique et prévisions disponibles selon les modèles.'
+
+        );
+
+    } catch (error) {
+
+        if (id !== spotRequestId) return;
+
+        marineData = null;
+
+        hide('marineReport');
+
+        hide('marineHistory');
+
+        setText(
+
+            'marineStatus',
+
+            'Conditions marines indisponibles : ' +
+
+            error.message
+
+        );
+
+        renderCombinedTable();
+
+    }
+
+}
+
+
+// ========================================
+// OPEN-METEO WEATHER
+// ========================================
+
+async function loadWeather(spot, id) {
+
+    const key = 'weather_v16_' +
+
+        spot.lat.toFixed(4) + '_' +
+
+        spot.lon.toFixed(4) + '_' +
+
+        localDate(Date.now());
+
+    try {
+
+        let data = getCache(
+
+            key,
+
+            WEATHER_CACHE_DURATION
+
+        );
+
+        if (!data) {
+
+            const params = new URLSearchParams({
+
+                latitude: spot.lat.toFixed(5),
+
+                longitude: spot.lon.toFixed(5),
+
+                hourly: WEATHER_VARIABLES.join(','),
+
+                daily: 'weather_code,sunrise,sunset',
+
+                past_days: '14',
+
+                forecast_days: '7',
+
+                timezone: TIMEZONE,
+
+                timeformat: 'unixtime',
+
+                wind_speed_unit: 'kmh',
+
+                precipitation_unit: 'mm',
+
+                temperature_unit: 'celsius',
+
+                cell_selection: 'sea',
+
+                elevation: '0'
+
+            });
+
+            data = await requestJSON(
+
+                WEATHER_API + '?' + params.toString()
+
+            );
+
+            if (!Array.isArray(data.hourly?.time)) {
+
+                throw new Error('Données météo absentes.');
+
+            }
+
+            setCache(key, data);
+
+        }
+
+        if (id !== spotRequestId) return;
+
+        weatherData = normalize(
+
+            data,
+
+            WEATHER_VARIABLES
+
+        );
+
+        show('weatherReport');
+
+        show('weatherHistory');
+
+        renderWeatherDay();
+
+        renderWeatherHistory();
+
+        renderWeatherRecent();
+
+        renderCombinedTable();
+
+        setText(
+
+            'weatherStatus',
+
+            'Open-Meteo Weather — Historique et prévisions disponibles selon les modèles.'
+
+        );
+
+    } catch (error) {
+
+        if (id !== spotRequestId) return;
+
+        weatherData = null;
+
+        hide('weatherReport');
+
+        hide('weatherHistory');
+
+        setText(
+
+            'weatherStatus',
+
+            'Météo indisponible : ' + error.message
+
+        );
+
+        renderCombinedTable();
+
+    }
+
+}
+
+
+// ========================================
+// CODES METEOROLOGIQUES WMO
+// ========================================
+
+function weatherDescription(code, isDay = 1) {
+
+    if (!Number.isFinite(code)) return 'N/D';
+
+    if (code === 0) {
+
+        return isDay === 0
+
+            ? '🌙 Ciel dégagé'
+
+            : '☀️ Ciel dégagé';
+
+    }
+
+    if (code === 1) return '🌤️ Peu nuageux';
+
+    if (code === 2) return '⛅ Partiellement nuageux';
+
+    if (code === 3) return '☁️ Couvert';
+
+    if ([45, 48].includes(code)) {
+
+        return '🌫️ Brouillard';
+
+    }
+
+    if ([51, 53, 55, 56, 57].includes(code)) {
+
+        return '🌧️ Bruine';
+
+    }
+
+    if ([61, 63, 65, 66, 67].includes(code)) {
+
+        return '🌧️ Pluie';
+
+    }
+
+    if ([71, 73, 75, 77].includes(code)) {
+
+        return '❄️ Neige';
+
+    }
+
+    if ([80, 81, 82].includes(code)) {
+
+        return '🌦️ Averses';
+
+    }
+
+    if ([85, 86].includes(code)) {
+
+        return '🌨️ Averses de neige';
+
+    }
+
+    if ([95, 96, 99].includes(code)) {
+
+        return '⛈️ Orage';
+
+    }
+
+    return 'Conditions non classées';
+
+}
+
+
+// ========================================
+// OUTILS DE SELECTION DES DONNEES
+// ========================================
+
+function dayRows(data, date = daySelector.value) {
+
+    return data?.rows.filter(
+
+        row => row.date === date
+
+    ) || [];
+
+}
+
+function values(rows, key) {
+
+    return rows.map(row => row[key]);
+
+}
+
+function points(rows, key, factor = 1) {
+
+    return rows.map(row => ({
+
+        x: timeToMinutes(row.time),
+
+        y: Number.isFinite(row[key])
+
+            ? row[key] * factor : null
+
+    }));
+
+}
+
+function recentRows(data, hours) {
+
+    const now = Date.now();
+
+    return data?.rows.filter(row =>
+
+        row.timestamp >= now - hours * HOUR &&
+
+        row.timestamp <= now
+
+    ) || [];
+
+}
+
+function dailyWeather(date) {
+
+    const daily = weatherData?.daily;
+
+    if (!Array.isArray(daily?.time)) return {};
+
+    const index = daily.time.findIndex(timestamp =>
+
+        localDate(timestamp * 1000) === date
+
+    );
+
+    if (index < 0) return {};
+
+    return {
+
+        code: daily.weather_code?.[index],
+
+        sunrise: Number.isFinite(daily.sunrise?.[index])
+
+            ? localTime(daily.sunrise[index] * 1000)
+
+            : 'N/D',
+
+        sunset: Number.isFinite(daily.sunset?.[index])
+
+            ? localTime(daily.sunset[index] * 1000)
+
+            : 'N/D'
+
+    };
+
+}
+
+
+// ========================================
+// CONDITIONS MARINES JOURNALIERES
+// ========================================
+
+function renderMarineDay() {
+
+    if (!marineData) return;
+
+    const rows = dayRows(marineData);
+
+    const v = key => values(rows, key);
+
+    renderCards('marineCards', [
+
+        {
+
+            label: 'Vagues totales — moyenne',
+
+            value: fmt(avg(v('wave_height')), 'm', 2),
+
+            sub: 'Max : ' +
+
+                fmt(max(v('wave_height')), 'm', 2)
+
+        },
+
+        {
+
+            label: 'Direction des vagues',
+
+            value: compass(circularMean(
+
+                v('wave_direction'),
+
+                v('wave_height')
+
+            )),
+
+            sub: 'Direction de provenance'
+
+        },
+
+        {
+
+            label: 'Période des vagues',
+
+            value: fmt(avg(v('wave_period')), 's')
+
+        },
+
+        {
+
+            label: 'Houle moyenne',
+
+            value: fmt(avg(v('swell_wave_height')), 'm', 2),
+
+            sub: 'Max : ' +
+
+                fmt(max(v('swell_wave_height')), 'm', 2)
+
+        },
+
+        {
+
+            label: 'Direction de houle',
+
+            value: compass(circularMean(
+
+                v('swell_wave_direction'),
+
+                v('swell_wave_height')
+
+            )),
+
+            sub: 'Direction de provenance'
+
+        },
+
+        {
+
+            label: 'Période de houle',
+
+            value: fmt(avg(v('swell_wave_period')), 's')
+
+        },
+
+        {
+
+            label: 'Mer du vent',
+
+            value: fmt(avg(v('wind_wave_height')), 'm', 2),
+
+            sub: 'Max : ' +
+
+                fmt(max(v('wind_wave_height')), 'm', 2)
+
+        },
+
+        {
+
+            label: 'Direction mer du vent',
+
+            value: compass(circularMean(
+
+                v('wind_wave_direction'),
+
+                v('wind_wave_height')
+
+            ))
+
+        },
+
+        {
+
+            label: 'Période mer du vent',
+
+            value: fmt(avg(v('wind_wave_period')), 's')
+
+        },
+
+        {
+
+            label: "Température de l'eau",
+
+            value: fmt(avg(v('sea_surface_temperature')), '°C'),
+
+            sub: 'Température de surface'
+
+        },
+
+        {
+
+            label: 'Courant moyen',
+
+            value: fmt(avg(v('current_knots')), 'nd', 2),
+
+            sub: 'Max : ' +
+
+                fmt(max(v('current_knots')), 'nd', 2)
+
+        },
+
+        {
+
+            label: 'Direction du courant',
+
+            value: compass(circularMean(
+
+                v('ocean_current_direction'),
+
+                v('current_knots')
+
+            )),
+
+            sub: 'Direction de déplacement'
+
+        }
+
+    ]);
+
+    drawHourly(
+
+        'marineDayChart',
+
+        'Hauteur (m)',
+
+        [
+
+            dataset(
+
+                'Vagues totales',
+
+                points(rows, 'wave_height'),
+
+                '#38bdf8'
+
+            ),
+
+            dataset(
+
+                'Houle',
+
+                points(rows, 'swell_wave_height'),
+
+                '#c084fc'
+
+            ),
+
+            dataset(
+
+                'Mer du vent',
+
+                points(rows, 'wind_wave_height'),
+
+                '#fbbf24'
+
+            )
+
+        ]
+
+    );
+
+    drawHourly(
+
+        'currentDayChart',
+
+        'Vitesse (nd)',
+
+        [
+
+            dataset(
+
+                'Courant',
+
+                points(rows, 'current_knots'),
+
+                '#38bdf8'
+
+            )
+
+        ]
+
+    );
+
+}
+
+
+// ========================================
+// METEO JOURNALIERE
+// ========================================
+
+function renderWeatherDay() {
+
+    if (!weatherData) return;
+
+    const rows = dayRows(weatherData);
+
+    const v = key => values(rows, key);
+
+    const daily = dailyWeather(daySelector.value);
+
+    renderCards('weatherCards', [
+
+        {
+
+            label: 'Conditions météorologiques',
+
+            value: weatherDescription(daily.code)
+
+        },
+
+        {
+
+            label: 'Vent moyen à 10 m',
+
+            value: fmt(avg(v('wind_speed_10m')), 'km/h', 0),
+
+            sub: 'Max : ' +
+
+                fmt(max(v('wind_speed_10m')), 'km/h', 0)
+
+        },
+
+        {
+
+            label: 'Rafales maximales',
+
+            value: fmt(max(v('wind_gusts_10m')), 'km/h', 0)
+
+        },
+
+        {
+
+            label: 'Direction dominante du vent',
+
+            value: compass(circularMean(
+
+                v('wind_direction_10m'),
+
+                v('wind_speed_10m')
+
+            )),
+
+            sub: 'Direction de provenance'
+
+        },
+
+        {
+
+            label: 'Température moyenne',
+
+            value: fmt(avg(v('temperature_2m')), '°C'),
+
+            sub: 'Min : ' +
+
+                fmt(min(v('temperature_2m')), '°C') +
+
+                ' / Max : ' +
+
+                fmt(max(v('temperature_2m')), '°C')
+
+        },
+
+        {
+
+            label: 'Température ressentie',
+
+            value: fmt(avg(v('apparent_temperature')), '°C')
+
+        },
+
+        {
+
+            label: 'Précipitations cumulées',
+
+            value: fmt(sum(v('precipitation')), 'mm')
+
+        },
+
+        {
+
+            label: 'Probabilité maximale de précipitations',
+
+            value: fmt(
+
+                max(v('precipitation_probability')),
+
+                '%',
+
+                0
+
+            )
+
+        },
+
+        {
+
+            label: 'Pression atmosphérique',
+
+            value: fmt(avg(v('pressure_msl')), 'hPa', 0),
+
+            sub: 'Pression au niveau de la mer'
+
+        },
+
+        {
+
+            label: 'Couverture nuageuse',
+
+            value: fmt(avg(v('cloud_cover')), '%', 0)
+
+        },
+
+        {
+
+            label: 'Rayonnement solaire maximal',
+
+            value: fmt(max(v('shortwave_radiation')), 'W/m²', 0)
+
+        },
+
+        {
+
+            label: 'Visibilité atmosphérique minimale',
+
+            value: fmt(
+
+                min(v('visibility').map(value =>
+
+                    Number.isFinite(value)
+
+                        ? value / 1000 : null
+
+                )),
+
+                'km'
+
+            ),
+
+            sub: 'Ne représente pas la visibilité sous-marine'
+
+        },
+
+        {
+
+            label: '🌅 Lever du soleil',
+
+            value: daily.sunrise || 'N/D'
+
+        },
+
+        {
+
+            label: '🌇 Coucher du soleil',
+
+            value: daily.sunset || 'N/D'
+
+        }
+
+    ]);
+
+    drawHourly(
+
+        'windDayChart',
+
+        'Vitesse (km/h)',
+
+        [
+
+            dataset(
+
+                'Vent',
+
+                points(rows, 'wind_speed_10m'),
+
+                '#38bdf8'
+
+            ),
+
+            dataset(
+
+                'Rafales',
+
+                points(rows, 'wind_gusts_10m'),
+
+                '#f87171'
+
+            )
+
+        ]
+
+    );
+
+    drawHourly(
+
+        'rainDayChart',
+
+        'Précipitations (mm)',
+
+        [
+
+            dataset(
+
+                'Précipitations',
+
+                points(rows, 'precipitation'),
+
+                '#38bdf8'
+
+            )
+
+        ],
+
+        true,
+
+        'bar'
+
+    );
+
+    drawHourly(
+
+        'temperatureDayChart',
+
+        'Température (°C)',
+
+        [
+
+            dataset(
+
+                'Température air',
+
+                points(rows, 'temperature_2m'),
+
+                '#fb923c'
+
+            ),
+
+            dataset(
+
+                'Température ressentie',
+
+                points(rows, 'apparent_temperature'),
+
+                '#c084fc'
+
+            )
+
+        ],
+
+        false
+
+    );
+
+    drawHourly(
+
+        'cloudDayChart',
+
+        'Couverture (%)',
+
+        [
+
+            dataset(
+
+                'Nuages',
+
+                points(rows, 'cloud_cover'),
+
+                '#94a3b8'
+
+            )
+
+        ],
+
+        true
+
+    );
+
+}
+
+
+// ========================================
+// TABLEAU HORAIRE COMBINE
+// ========================================
+
+function renderCombinedTable() {
+
+    const body = $('combinedTable');
+
+    body.innerHTML = '';
+
+    const marine = dayRows(marineData);
+
+    const weather = dayRows(weatherData);
+
+    const marineMap = new Map(
+
+        marine.map(row => [row.timestamp, row])
+
+    );
+
+    const weatherMap = new Map(
+
+        weather.map(row => [row.timestamp, row])
+
+    );
+
+    const timestamps = [...new Set([
+
+        ...marineMap.keys(),
+
+        ...weatherMap.keys()
+
+    ])].sort((a, b) => a - b);
+
+    if (!timestamps.length) {
+
+        const row = body.insertRow();
+
+        const cell = row.insertCell();
+
+        cell.colSpan = 15;
+
+        cell.textContent =
+
+            'En attente des données météorologiques.';
+
+        return;
+
+    }
+
+    timestamps.forEach(timestamp => {
+
+        const m = marineMap.get(timestamp) || {};
+
+        const w = weatherMap.get(timestamp) || {};
+
+        const time = localTime(timestamp);
+
+        const minutes = timeToMinutes(time);
+
+        const preferred = isPreferred(minutes);
+
+        const row = body.insertRow();
+
+        if (preferred) {
+
+            row.className = 'preferred-row';
+
+        }
+
+        const cells = [
+
+            (preferred ? '🟢 ' : '') + time,
+
+            weatherDescription(w.weather_code, w.is_day),
+
+            tideTrend(minutes),
+
+            fmt(w.wind_speed_10m, 'km/h', 0),
+
+            compass(w.wind_direction_10m),
+
+            fmt(w.wind_gusts_10m, 'km/h', 0),
+
+            fmt(w.precipitation, 'mm'),
+
+            fmt(m.wave_height, 'm', 2),
+
+            fmt(m.swell_wave_height, 'm', 2),
+
+            fmt(m.swell_wave_period, 's'),
+
+            compass(m.swell_wave_direction),
+
+            fmt(m.current_knots, 'nd', 2),
+
+            compass(m.ocean_current_direction),
+
+            fmt(w.temperature_2m, '°C'),
+
+            fmt(m.sea_surface_temperature, '°C')
+
+        ];
+
+        cells.forEach(value => {
+
+            row.insertCell().textContent = value;
+
+        });
 
     });
 
@@ -2259,15 +3748,17 @@ function displayWindows(windows) {
 // PLUGINS GRAPHIQUES
 // ========================================
 
-const favorableTidePlugin = {
+const tideWindowsPlugin = {
 
-    id: 'favorableTideWindows',
+    id: 'tideWindows',
 
     beforeDraw(chart, args, options) {
 
+        if (!options?.windows?.length) return;
+
         const { ctx, chartArea, scales } = chart;
 
-        if (!chartArea || !options.windows) return;
+        if (!chartArea) return;
 
         ctx.save();
 
@@ -2276,8 +3767,11 @@ const favorableTidePlugin = {
         ctx.rect(
 
             chartArea.left,
+
             chartArea.top,
+
             chartArea.width,
+
             chartArea.height
 
         );
@@ -2286,17 +3780,9 @@ const favorableTidePlugin = {
 
         options.windows.forEach(window => {
 
-            const x1 = scales.x.getPixelForValue(
+            const x1 = scales.x.getPixelForValue(window.start);
 
-                window.start
-
-            );
-
-            const x2 = scales.x.getPixelForValue(
-
-                window.end
-
-            );
+            const x2 = scales.x.getPixelForValue(window.end);
 
             ctx.fillStyle = 'rgba(34,197,94,0.20)';
 
@@ -2312,7 +3798,7 @@ const favorableTidePlugin = {
 
             );
 
-            ctx.strokeStyle = 'rgba(34,197,94,0.85)';
+            ctx.strokeStyle = 'rgba(34,197,94,0.75)';
 
             ctx.strokeRect(
 
@@ -2334,13 +3820,13 @@ const favorableTidePlugin = {
 
 };
 
-const historyDividerPlugin = {
+const historyPlugin = {
 
     id: 'historyDivider',
 
     beforeDraw(chart, args, options) {
 
-        if (!options.enabled) return;
+        if (!options?.enabled) return;
 
         const { ctx, chartArea, scales } = chart;
 
@@ -2348,23 +3834,17 @@ const historyDividerPlugin = {
 
         const index = options.todayIndex;
 
-        const x1 = scales.x.getPixelForValue(index);
+        const x = (
 
-        const previousX = scales.x.getPixelForValue(
+            scales.x.getPixelForValue(index - 1) +
 
-            Math.max(0, index - 1)
+            scales.x.getPixelForValue(index)
 
-        );
-
-        const x = index > 0
-
-            ? (x1 + previousX) / 2
-
-            : chartArea.left;
+        ) / 2;
 
         ctx.save();
 
-        ctx.fillStyle = 'rgba(148,163,184,0.08)';
+        ctx.fillStyle = 'rgba(148,163,184,0.09)';
 
         ctx.fillRect(
 
@@ -2378,7 +3858,7 @@ const historyDividerPlugin = {
 
         );
 
-        ctx.fillStyle = 'rgba(56,189,248,0.07)';
+        ctx.fillStyle = 'rgba(56,189,248,0.08)';
 
         ctx.fillRect(
 
@@ -2410,26 +3890,70 @@ const historyDividerPlugin = {
 
 };
 
-Chart.register(
-
-    favorableTidePlugin,
-
-    historyDividerPlugin
-
-);
+Chart.register(tideWindowsPlugin, historyPlugin);
 
 
 // ========================================
-// OPTIONS COMMUNES DES GRAPHIQUES
+// GENERATION DES GRAPHIQUES
 // ========================================
 
-function chartOptions(unit, hourly = false) {
+function destroyCharts() {
+
+    Object.values(charts).forEach(chart => {
+
+        chart.destroy();
+
+    });
+
+    charts = {};
+
+}
+
+function dataset(label, data, color) {
+
+    return {
+
+        label: label,
+
+        data: data,
+
+        borderColor: color,
+
+        backgroundColor: color,
+
+        borderWidth: 2,
+
+        tension: 0,
+
+        pointRadius: 2,
+
+        pointHoverRadius: 5,
+
+        spanGaps: false,
+
+        fill: false
+
+    };
+
+}
+
+function makeChart(id, config) {
+
+    if (charts[id]) charts[id].destroy();
+
+    charts[id] = new Chart($(id), config);
+
+}
+
+function baseOptions(unit, zero = true) {
 
     return {
 
         responsive: true,
 
         maintainAspectRatio: false,
+
+        animation: false,
 
         interaction: {
 
@@ -2461,41 +3985,13 @@ function chartOptions(unit, hourly = false) {
 
         scales: {
 
-            x: hourly ? {
-
-                type: 'linear',
-
-                min: 0,
-
-                max: 1440,
+            x: {
 
                 ticks: {
 
                     color: '#a4c7da',
 
-                    stepSize: 120,
-
-                    callback: value =>
-
-                        formatMinutes(Number(value))
-
-                },
-
-                grid: {
-
-                    color: 'rgba(255,255,255,0.05)'
-
-                }
-
-            } : {
-
-                ticks: {
-
-                    color: '#a4c7da',
-
-                    maxTicksLimit: 12,
-
-                    maxRotation: 45
+                    maxTicksLimit: 12
 
                 },
 
@@ -2508,6 +4004,8 @@ function chartOptions(unit, hourly = false) {
             },
 
             y: {
+
+                beginAtZero: zero,
 
                 title: {
 
@@ -2539,756 +4037,49 @@ function chartOptions(unit, hourly = false) {
 
 }
 
+function drawHourly(
 
-// ========================================
-// GRAPHIQUE DE MAREE
-// ========================================
+    id,
 
-function updateChart(heights, events, windows) {
+    unit,
 
-    if (tideChart) tideChart.destroy();
+    datasets,
 
-    const highPoints = events
+    zero = true,
 
-        .filter(event => event.type === 'pleine_mer')
+    type = 'line'
 
-        .map(event => ({
+) {
 
-            x: timeToMinutes(event.time),
+    const options = baseOptions(unit, zero);
 
-            y: event.height_m
+    options.scales.x = {
 
-        }));
+        type: 'linear',
 
-    const lowPoints = events
+        min: 0,
 
-        .filter(event => event.type === 'basse_mer')
+        max: 1440,
 
-        .map(event => ({
+        ticks: {
 
-            x: timeToMinutes(event.time),
+            color: '#a4c7da',
 
-            y: event.height_m
+            stepSize: 120,
 
-        }));
+            callback: value => formatMinutes(Number(value))
 
-    const options = chartOptions('Hauteur (m)', true);
+        },
 
-    options.plugins.favorableTideWindows = {
+        grid: {
 
-        windows: windows
-
-    };
-
-    options.plugins.tooltip = {
-
-        callbacks: {
-
-            title: items => items.length
-
-                ? formatMinutes(items[0].parsed.x)
-
-                : '',
-
-            label: item =>
-
-                item.dataset.label + ' : ' +
-
-                formatValue(item.parsed.y, 'm')
+            color: 'rgba(255,255,255,0.05)'
 
         }
 
     };
 
-    tideChart = new Chart(
-
-        document.getElementById('tideChart'),
-
-        {
-
-            type: 'line',
-
-            data: {
-
-                datasets: [
-
-                    {
-
-                        label: "Hauteur d'eau",
-
-                        data: heights,
-
-                        borderColor: '#38bdf8',
-
-                        backgroundColor: 'rgba(56,189,248,0.10)',
-
-                        fill: true,
-
-                        pointRadius: 0,
-
-                        borderWidth: 2,
-
-                        spanGaps: false
-
-                    },
-
-                    {
-
-                        label: 'Pleine mer',
-
-                        data: highPoints,
-
-                        pointBackgroundColor: '#38bdf8',
-
-                        pointBorderColor: '#ffffff',
-
-                        pointRadius: 6,
-
-                        showLine: false
-
-                    },
-
-                    {
-
-                        label: 'Basse mer',
-
-                        data: lowPoints,
-
-                        pointBackgroundColor: '#fbbf24',
-
-                        pointBorderColor: '#ffffff',
-
-                        pointRadius: 6,
-
-                        showLine: false
-
-                    }
-
-                ]
-
-            },
-
-            options: options
-
-        }
-
-    );
-
-}
-
-
-// ========================================
-// ANALYSE AUTOMATIQUE DES MAREES
-// ========================================
-
-function updateAnalysis(data, range, events, windows) {
-
-    let text =
-
-        'Les prévisions correspondent au port de ' +
-
-        selectedHarbor.name + ', situé à ' +
-
-        harborDistance(selectedHarbor).toFixed(1) +
-
-        ' km du spot sélectionné. ';
-
-    if (Number.isFinite(data.coefficient)) {
-
-        text +=
-
-            'Le coefficient maximal est de ' +
-
-            data.coefficient + '. ' +
-
-            analyzeCoefficient(data.coefficient).comment + ' ';
-
-    }
-
-    text +=
-
-        'La variation du niveau marin est de ' +
-
-        range.toFixed(2) + ' m. ';
-
-    const high = events.filter(
-
-        event => event.type === 'pleine_mer'
-
-    );
-
-    const low = events.filter(
-
-        event => event.type === 'basse_mer'
-
-    );
-
-    if (high.length) {
-
-        text +=
-
-            'Pleine(s) mer(s) à ' +
-
-            high.map(event => event.time).join(' et ') +
-
-            '. ';
-
-    }
-
-    if (low.length) {
-
-        text +=
-
-            'Basse(s) mer(s) à ' +
-
-            low.map(event => event.time).join(' et ') +
-
-            '. ';
-
-    }
-
-    text +=
-
-        windows.length +
-
-        ' créneau(x) préférentiel(s) identifié(s). ';
-
-    text +=
-
-        'Une pleine mer ne correspond pas nécessairement ' +
-
-        'à une étale de courant.';
-
-    setText('analysis', text);
-
-}
-
-
-// ========================================
-// OPEN-METEO MARINE
-// ========================================
-
-async function loadMarineData(spot, currentId) {
-
-    const cacheKey =
-
-        'marine_v15_' +
-
-        spot.lat.toFixed(4) + '_' +
-
-        spot.lon.toFixed(4) + '_' +
-
-        localDate(Date.now());
-
-    try {
-
-        let data = getCache(
-
-            cacheKey,
-
-            MARINE_CACHE_DURATION
-
-        );
-
-        if (!data) {
-
-            const params = new URLSearchParams({
-
-                latitude: spot.lat.toFixed(5),
-
-                longitude: spot.lon.toFixed(5),
-
-                hourly: MARINE_VARIABLES.join(','),
-
-                past_days: '14',
-
-                forecast_days: '7',
-
-                timezone: TIMEZONE,
-
-                timeformat: 'unixtime',
-
-                cell_selection: 'sea'
-
-            });
-
-            const response = await fetch(
-
-                MARINE_API + '?' + params.toString()
-
-            );
-
-            if (!response.ok) {
-
-                const errorData = await response.json()
-
-                    .catch(() => null);
-
-                throw new Error(
-
-                    errorData?.reason ||
-
-                    'Erreur Open-Meteo : ' + response.status
-
-                );
-
-            }
-
-            data = await response.json();
-
-            if (
-
-                !data.hourly ||
-
-                !Array.isArray(data.hourly.time)
-
-            ) {
-
-                throw new Error(
-
-                    'Données marines indisponibles.'
-
-                );
-
-            }
-
-            setCache(cacheKey, data);
-
-        }
-
-        if (currentId !== spotRequestId) return;
-
-        marineData = normalizeMarineData(data);
-
-        if (!marineData.rows.length) {
-
-            throw new Error(
-
-                'Aucune donnée marine disponible.'
-
-            );
-
-        }
-
-        document.getElementById('marineReport').hidden = false;
-
-        renderMarineDay();
-
-        renderMarineHistory();
-
-        renderRecentMarineAnalysis();
-
-        marineStatus.textContent =
-
-            'Open-Meteo Marine — Historique et prévisions disponibles ' +
-
-            '(selon la couverture des modèles)';
-
-    } catch (error) {
-
-        if (currentId !== spotRequestId) return;
-
-        marineData = null;
-
-        document.getElementById('marineReport').hidden = true;
-
-        marineStatus.textContent =
-
-            'Conditions marines indisponibles : ' +
-
-            error.message;
-
-        console.error(error);
-
-    }
-
-}
-
-
-// ========================================
-// NORMALISATION DES DONNEES MARINES
-// ========================================
-
-function normalizeMarineData(data) {
-
-    const hourly = data.hourly;
-
-    const units = data.hourly_units || {};
-
-    const rows = hourly.time.map((timestamp, index) => {
-
-        const milliseconds = timestamp * 1000;
-
-        const row = {
-
-            timestamp: milliseconds,
-
-            date: localDate(milliseconds),
-
-            time: localTime(milliseconds)
-
-        };
-
-        MARINE_VARIABLES.forEach(variable => {
-
-            const value = hourly[variable]?.[index];
-
-            row[variable] = Number.isFinite(value)
-
-                ? value
-
-                : null;
-
-        });
-
-        // Conversion de la vitesse du courant en noeuds.
-
-        const speed = row.ocean_current_velocity;
-
-        const unit = String(
-
-            units.ocean_current_velocity || ''
-
-        ).toLowerCase();
-
-        row.current_knots = null;
-
-        if (Number.isFinite(speed)) {
-
-            if (unit === 'km/h') {
-
-                row.current_knots = speed / 1.852;
-
-            } else if (unit === 'm/s') {
-
-                row.current_knots = speed * 1.943844;
-
-            } else if (
-
-                unit === 'kn' ||
-
-                unit === 'kt' ||
-
-                unit === 'knots' ||
-
-                unit === 'knot'
-
-            ) {
-
-                row.current_knots = speed;
-
-            } else if (unit === 'mph') {
-
-                row.current_knots = speed / 1.150779;
-
-            }
-
-        }
-
-        return row;
-
-    });
-
-    return {
-
-        rows: rows.filter(row =>
-
-            Number.isFinite(row.timestamp)
-
-        ),
-
-        units: units
-
-    };
-
-}
-
-
-// ========================================
-// CONDITIONS MARINES JOURNALIERES
-// ========================================
-
-function renderMarineDay() {
-
-    if (!marineData) return;
-
-    const date = daySelector.value;
-
-    const rows = marineData.rows.filter(
-
-        row => row.date === date
-
-    );
-
-    setText('marineDate', formatDay(date));
-
-    const values = key => rows.map(row => row[key]);
-
-    setText(
-
-        'waveMean',
-
-        formatValue(average(values('wave_height')), 'm')
-
-    );
-
-    setText(
-
-        'waveMax',
-
-        'Max : ' +
-
-        formatValue(maximum(values('wave_height')), 'm')
-
-    );
-
-    setText(
-
-        'waveDirection',
-
-        'Provenance : ' +
-
-        compassDirection(circularMean(
-
-            values('wave_direction'),
-
-            values('wave_height')
-
-        ))
-
-    );
-
-    setText(
-
-        'wavePeriod',
-
-        'Période : ' +
-
-        formatValue(average(values('wave_period')), 's', 1)
-
-    );
-
-    setText(
-
-        'swellMean',
-
-        formatValue(average(values('swell_wave_height')), 'm')
-
-    );
-
-    setText(
-
-        'swellMax',
-
-        'Max : ' +
-
-        formatValue(maximum(values('swell_wave_height')), 'm')
-
-    );
-
-    setText(
-
-        'swellDirection',
-
-        compassDirection(circularMean(
-
-            values('swell_wave_direction'),
-
-            values('swell_wave_height')
-
-        ))
-
-    );
-
-    setText(
-
-        'swellPeriod',
-
-        formatValue(average(values('swell_wave_period')), 's', 1)
-
-    );
-
-    setText(
-
-        'windWaveMean',
-
-        formatValue(average(values('wind_wave_height')), 'm')
-
-    );
-
-    setText(
-
-        'windWaveMax',
-
-        'Max : ' +
-
-        formatValue(maximum(values('wind_wave_height')), 'm')
-
-    );
-
-    setText(
-
-        'windWaveDirection',
-
-        'Provenance : ' +
-
-        compassDirection(circularMean(
-
-            values('wind_wave_direction'),
-
-            values('wind_wave_height')
-
-        ))
-
-    );
-
-    setText(
-
-        'windWavePeriod',
-
-        'Période : ' +
-
-        formatValue(average(values('wind_wave_period')), 's', 1)
-
-    );
-
-    setText(
-
-        'waterTemperature',
-
-        formatValue(
-
-            average(values('sea_surface_temperature')),
-
-            '°C',
-
-            1
-
-        )
-
-    );
-
-    setText(
-
-        'currentMean',
-
-        formatValue(average(values('current_knots')), 'nd')
-
-    );
-
-    setText(
-
-        'currentMax',
-
-        'Max : ' +
-
-        formatValue(maximum(values('current_knots')), 'nd')
-
-    );
-
-    setText(
-
-        'currentDirection',
-
-        compassDirection(circularMean(
-
-            values('ocean_current_direction'),
-
-            values('current_knots')
-
-        ))
-
-    );
-
-    renderMarineHourlyChart(rows);
-
-    renderMarineHourlyTable(rows);
-
-}
-
-
-// ========================================
-// GRAPHIQUES MARINS
-// ========================================
-
-function destroyMarineCharts() {
-
-    Object.values(marineCharts).forEach(chart => {
-
-        chart.destroy();
-
-    });
-
-    marineCharts = {};
-
-}
-
-function createMarineChart(id, config) {
-
-    if (marineCharts[id]) {
-
-        marineCharts[id].destroy();
-
-    }
-
-    marineCharts[id] = new Chart(
-
-        document.getElementById(id),
-
-        config
-
-    );
-
-}
-
-function marineDataset(label, data, color) {
-
-    return {
-
-        label: label,
-
-        data: data,
-
-        borderColor: color,
-
-        backgroundColor: color,
-
-        borderWidth: 2,
-
-        tension: 0,
-
-        pointRadius: 2,
-
-        pointHoverRadius: 5,
-
-        spanGaps: false,
-
-        fill: false
-
-    };
-
-}
-
-
-// ========================================
-// GRAPHIQUE MARIN HORAIRE
-// ========================================
-
-function renderMarineHourlyChart(rows) {
-
-    const points = key => rows.map(row => ({
-
-        x: timeToMinutes(row.time),
-
-        y: row[key]
-
-    }));
-
-    const options = chartOptions('Hauteur (m)', true);
-
-    options.scales.y.beginAtZero = true;
-
-    options.plugins.favorableTideWindows = {
+    options.plugins.tideWindows = {
 
         windows: selectedWindows
 
@@ -3302,57 +4093,87 @@ function renderMarineHourlyChart(rows) {
 
                 ? formatMinutes(items[0].parsed.x)
 
-                : '',
-
-            label: item =>
-
-                item.dataset.label + ' : ' +
-
-                formatValue(item.parsed.y, 'm')
+                : ''
 
         }
 
     };
 
-    createMarineChart('marineDayChart', {
+    makeChart(id, {
 
-        type: 'line',
+        type: type,
 
         data: {
 
-            datasets: [
+            datasets: datasets
 
-                marineDataset(
+        },
 
-                    'Vagues totales',
+        options: options
 
-                    points('wave_height'),
+    });
 
-                    '#38bdf8'
+}
 
-                ),
+function drawHistory(
 
-                marineDataset(
+    id,
 
-                    'Houle',
+    unit,
 
-                    points('swell_wave_height'),
+    datasets,
 
-                    '#c084fc'
+    zero = true,
 
-                ),
+    type = 'line',
 
-                marineDataset(
+    direction = false
 
-                    'Mer du vent',
+) {
 
-                    points('wind_wave_height'),
+    const dates = historyDates();
 
-                    '#fbbf24'
+    const labels = dates.map(date =>
 
-                )
+        date.slice(8, 10) + '/' + date.slice(5, 7)
 
-            ]
+    );
+
+    const options = baseOptions(unit, zero);
+
+    options.plugins.historyDivider = {
+
+        enabled: true,
+
+        todayIndex: 14
+
+    };
+
+    if (direction) {
+
+        options.scales.y.min = 0;
+
+        options.scales.y.max = 360;
+
+        options.scales.y.ticks.stepSize = 90;
+
+        options.scales.y.ticks.callback = value =>
+
+            ({ 0: 'N', 90: 'E', 180: 'S',
+
+               270: 'O', 360: 'N' })[value] || value;
+
+    }
+
+    makeChart(id, {
+
+        type: type,
+
+        data: {
+
+            labels: labels,
+
+            datasets: datasets
 
         },
 
@@ -3364,467 +4185,480 @@ function renderMarineHourlyChart(rows) {
 
 
 // ========================================
-// TABLEAU MARIN HORAIRE
-// ========================================
-
-function renderMarineHourlyTable(rows) {
-
-    const body = document.getElementById(
-
-        'marineHourlyTable'
-
-    );
-
-    body.innerHTML = '';
-
-    if (!rows.length) {
-
-        body.innerHTML =
-
-            '<tr><td colspan="7">Données indisponibles.</td></tr>';
-
-        return;
-
-    }
-
-    rows.forEach(row => {
-
-        const tr = document.createElement('tr');
-
-        const minutes = timeToMinutes(row.time);
-
-        const preferred = selectedWindows.some(window =>
-
-            minutes >= window.start &&
-
-            minutes <= window.end
-
-        );
-
-        if (preferred) {
-
-            tr.className = 'preferred-row';
-
-        }
-
-        const values = [
-
-            (preferred ? '🟢 ' : '') + row.time,
-
-            formatValue(row.wave_height, 'm'),
-
-            formatValue(row.swell_wave_height, 'm'),
-
-            formatValue(row.swell_wave_period, 's', 1),
-
-            compassDirection(row.swell_wave_direction),
-
-            formatValue(row.current_knots, 'nd'),
-
-            formatValue(row.sea_surface_temperature, '°C', 1)
-
-        ];
-
-        values.forEach(value => {
-
-            tr.insertCell().textContent = value;
-
-        });
-
-        body.appendChild(tr);
-
-    });
-
-}
-
-
-// ========================================
-// AGREGATION JOURNALIERE
-// ========================================
-
-function aggregateMarineDays() {
-
-    if (!marineData) return [];
-
-    const today = localDate(Date.now());
-
-    const days = [];
-
-    for (let i = -14; i < 7; i++) {
-
-        const date = shiftDate(today, i);
-
-        const rows = marineData.rows.filter(
-
-            row => row.date === date
-
-        );
-
-        const values = key => rows.map(row => row[key]);
-
-        days.push({
-
-            date: date,
-
-            label: date.slice(8, 10) +
-
-                '/' + date.slice(5, 7),
-
-            waveMax: maximum(values('wave_height')),
-
-            swellMax: maximum(values('swell_wave_height')),
-
-            windWaveMax: maximum(values('wind_wave_height')),
-
-            swellPeriod: average(values('swell_wave_period')),
-
-            temperature: average(values('sea_surface_temperature')),
-
-            currentMean: average(values('current_knots')),
-
-            currentMax: maximum(values('current_knots')),
-
-            waveSamples: validNumbers(
-
-                values('wave_height')
-
-            ).length,
-
-            totalSamples: rows.length
-
-        });
-
-    }
-
-    return days;
-
-}
-
-
-// ========================================
-// HISTORIQUE ET PREVISIONS
+// HISTORIQUE MARIN
 // ========================================
 
 function renderMarineHistory() {
 
-    const days = aggregateMarineDays();
+    if (!marineData) return;
 
-    const labels = days.map(day => day.label);
+    const dates = historyDates();
 
-    const todayIndex = days.findIndex(
+    const groups = dates.map(date =>
 
-        day => day.date === localDate(Date.now())
+        dayRows(marineData, date)
 
     );
 
-    function historyOptions(unit, beginAtZero = false) {
+    const stat = (key, fn) => groups.map(rows =>
 
-        const options = chartOptions(unit);
+        fn(values(rows, key))
 
-        options.scales.y.beginAtZero = beginAtZero;
+    );
 
-        options.plugins.historyDivider = {
+    drawHistory(
 
-            enabled: true,
+        'waveHistoryChart',
 
-            todayIndex: todayIndex
+        'Hauteur (m)',
 
-        };
+        [
 
-        return options;
+            dataset(
 
-    }
+                'Vagues max.',
 
-    createMarineChart('waveHistoryChart', {
+                stat('wave_height', max),
 
-        type: 'line',
+                '#38bdf8'
 
-        data: {
+            ),
 
-            labels: labels,
+            dataset(
 
-            datasets: [
+                'Houle max.',
 
-                marineDataset(
+                stat('swell_wave_height', max),
 
-                    'Vagues max.',
+                '#c084fc'
 
-                    days.map(day => day.waveMax),
+            ),
 
-                    '#38bdf8'
+            dataset(
 
-                ),
+                'Mer du vent max.',
 
-                marineDataset(
+                stat('wind_wave_height', max),
 
-                    'Houle max.',
+                '#fbbf24'
 
-                    days.map(day => day.swellMax),
+            )
 
-                    '#c084fc'
+        ]
 
-                ),
+    );
 
-                marineDataset(
+    drawHistory(
 
-                    'Mer du vent max.',
+        'periodHistoryChart',
 
-                    days.map(day => day.windWaveMax),
+        'Période (s)',
 
-                    '#fbbf24'
+        [
 
-                )
+            dataset(
 
-            ]
+                'Période moyenne',
 
-        },
+                stat('swell_wave_period', avg),
 
-        options: historyOptions('Hauteur (m)', true)
+                '#c084fc'
 
-    });
+            )
 
-    createMarineChart('periodHistoryChart', {
+        ]
 
-        type: 'line',
+    );
 
-        data: {
+    drawHistory(
 
-            labels: labels,
+        'waterHistoryChart',
 
-            datasets: [
+        'Température (°C)',
 
-                marineDataset(
+        [
 
-                    'Période moyenne de houle',
+            dataset(
 
-                    days.map(day => day.swellPeriod),
+                'Température moyenne',
 
-                    '#c084fc'
+                stat('sea_surface_temperature', avg),
 
-                )
+                '#fb923c'
 
-            ]
+            )
 
-        },
+        ],
 
-        options: historyOptions('Secondes', true)
+        false
 
-    });
+    );
 
-    createMarineChart('temperatureHistoryChart', {
+    drawHistory(
 
-        type: 'line',
+        'currentHistoryChart',
 
-        data: {
+        'Vitesse (nd)',
 
-            labels: labels,
+        [
 
-            datasets: [
+            dataset(
 
-                marineDataset(
+                'Courant moyen',
 
-                    'Température moyenne de surface',
+                stat('current_knots', avg),
 
-                    days.map(day => day.temperature),
+                '#38bdf8'
 
-                    '#fb923c'
+            ),
 
-                )
+            dataset(
 
-            ]
+                'Courant maximum',
 
-        },
+                stat('current_knots', max),
 
-        options: historyOptions('Température (°C)')
+                '#f87171'
 
-    });
+            )
 
-    createMarineChart('currentHistoryChart', {
+        ]
 
-        type: 'line',
-
-        data: {
-
-            labels: labels,
-
-            datasets: [
-
-                marineDataset(
-
-                    'Courant moyen',
-
-                    days.map(day => day.currentMean),
-
-                    '#38bdf8'
-
-                ),
-
-                marineDataset(
-
-                    'Courant maximum',
-
-                    days.map(day => day.currentMax),
-
-                    '#f87171'
-
-                )
-
-            ]
-
-        },
-
-        options: historyOptions('Vitesse (nd)', true)
-
-    });
+    );
 
 }
 
 
 // ========================================
-// HISTORIQUE DES CONDITIONS RECENTES
+// HISTORIQUE METEOROLOGIQUE
 // ========================================
 
-function renderRecentMarineAnalysis() {
+function renderWeatherHistory() {
+
+    if (!weatherData) return;
+
+    const dates = historyDates();
+
+    const groups = dates.map(date =>
+
+        dayRows(weatherData, date)
+
+    );
+
+    const stat = (key, fn) => groups.map(rows =>
+
+        fn(values(rows, key))
+
+    );
+
+    drawHistory(
+
+        'windHistoryChart',
+
+        'Vitesse (km/h)',
+
+        [
+
+            dataset(
+
+                'Vent moyen',
+
+                stat('wind_speed_10m', avg),
+
+                '#38bdf8'
+
+            ),
+
+            dataset(
+
+                'Vent maximum',
+
+                stat('wind_speed_10m', max),
+
+                '#fbbf24'
+
+            ),
+
+            dataset(
+
+                'Rafales maximales',
+
+                stat('wind_gusts_10m', max),
+
+                '#f87171'
+
+            )
+
+        ]
+
+    );
+
+    const directions = groups.map(rows =>
+
+        circularMean(
+
+            values(rows, 'wind_direction_10m'),
+
+            values(rows, 'wind_speed_10m')
+
+        )
+
+    );
+
+    drawHistory(
+
+        'directionHistoryChart',
+
+        'Direction',
+
+        [
+
+            {
+
+                ...dataset(
+
+                    'Direction dominante',
+
+                    directions,
+
+                    '#38bdf8'
+
+                ),
+
+                showLine: false,
+
+                pointRadius: 5
+
+            }
+
+        ],
+
+        true,
+
+        'line',
+
+        true
+
+    );
+
+    drawHistory(
+
+        'rainHistoryChart',
+
+        'Précipitations (mm)',
+
+        [
+
+            dataset(
+
+                'Cumul journalier',
+
+                stat('precipitation', sum),
+
+                '#38bdf8'
+
+            )
+
+        ],
+
+        true,
+
+        'bar'
+
+    );
+
+    drawHistory(
+
+        'pressureHistoryChart',
+
+        'Pression (hPa)',
+
+        [
+
+            dataset(
+
+                'Pression moyenne',
+
+                stat('pressure_msl', avg),
+
+                '#4ade80'
+
+            )
+
+        ],
+
+        false
+
+    );
+
+    drawHistory(
+
+        'airHistoryChart',
+
+        'Température (°C)',
+
+        [
+
+            dataset(
+
+                'Minimum',
+
+                stat('temperature_2m', min),
+
+                '#38bdf8'
+
+            ),
+
+            dataset(
+
+                'Moyenne',
+
+                stat('temperature_2m', avg),
+
+                '#fbbf24'
+
+            ),
+
+            dataset(
+
+                'Maximum',
+
+                stat('temperature_2m', max),
+
+                '#f87171'
+
+            )
+
+        ],
+
+        false
+
+    );
+
+    drawHistory(
+
+        'cloudHistoryChart',
+
+        'Couverture (%)',
+
+        [
+
+            dataset(
+
+                'Couverture nuageuse moyenne',
+
+                stat('cloud_cover', avg),
+
+                '#94a3b8'
+
+            )
+
+        ]
+
+    );
+
+    drawHistory(
+
+        'solarHistoryChart',
+
+        'Rayonnement (W/m²)',
+
+        [
+
+            dataset(
+
+                'Rayonnement solaire moyen',
+
+                stat('shortwave_radiation', avg),
+
+                '#fbbf24'
+
+            )
+
+        ]
+
+    );
+
+}
+
+
+// ========================================
+// ANALYSE MARINE RECENTE
+// ========================================
+
+function renderMarineRecent() {
 
     if (!marineData) return;
 
-    const now = Date.now();
+    const recent = (hours, key, fn) =>
 
-    function recentRows(hours) {
+        fn(values(recentRows(marineData, hours), key));
 
-        return marineData.rows.filter(row =>
+    const swell24 = recent(24, 'swell_wave_height', max);
 
-            row.timestamp >= now - hours * HOUR &&
+    const swell72 = recent(72, 'swell_wave_height', max);
 
-            row.timestamp <= now
+    const swell7 = recent(168, 'swell_wave_height', max);
 
-        );
+    const swell14 = recent(336, 'swell_wave_height', max);
 
-    }
+    const historical = historyDates().slice(0, 14)
 
-    function recentSwell(hours) {
+        .map(date => dayRows(marineData, date));
 
-        const rows = recentRows(hours);
+    const validDays = historical.filter(rows =>
 
-        return maximum(
+        rows.length >= 23 &&
 
-            rows.map(row => row.swell_wave_height)
-
-        );
-
-    }
-
-    const swell24 = recentSwell(24);
-
-    const swell72 = recentSwell(72);
-
-    const swell7 = recentSwell(168);
-
-    const swell14 = recentSwell(336);
-
-    setText('swell24', formatValue(swell24, 'm'));
-
-    setText('swell72', formatValue(swell72, 'm'));
-
-    setText('swell7', formatValue(swell7, 'm'));
-
-    setText('swell14', formatValue(swell14, 'm'));
-
-    const today = localDate(now);
-
-    const historicalDays = aggregateMarineDays()
-
-        .filter(day => day.date < today);
-
-    const validDays = historicalDays.filter(day =>
-
-        day.totalSamples >= 23 &&
-
-        day.waveSamples === day.totalSamples
+        rows.every(row => Number.isFinite(row.wave_height))
 
     );
 
-    const calmDays = validDays.filter(day =>
+    const calmDays = validDays.filter(rows =>
 
-        day.waveMax <= 0.5
+        max(values(rows, 'wave_height')) <= 0.5
 
     ).length;
 
-    setText(
+    const rows72 = recentRows(marineData, 72);
 
-        'calmDays',
+    const energy = avg(rows72.map(row => {
 
-        validDays.length
+        if (!Number.isFinite(row.swell_wave_height) ||
 
-            ? calmDays + ' / ' + validDays.length
+            !Number.isFinite(row.swell_wave_period)) {
 
-            : 'N/D'
+            return null;
 
-    );
+        }
 
-    setText(
+        return row.swell_wave_height ** 2 *
 
-        'calmDaysCoverage',
+            row.swell_wave_period;
 
-        'Vagues max. ≤ 0,5 m. ' +
-
-        validDays.length + '/14 jours exploitables.'
-
-    );
-
-    const rows72 = recentRows(72);
-
-    const energies = rows72.map(row => {
-
-        if (
-
-            !Number.isFinite(row.swell_wave_height) ||
-
-            !Number.isFinite(row.swell_wave_period)
-
-        ) return null;
-
-        return (
-
-            row.swell_wave_height ** 2
-
-        ) * row.swell_wave_period;
-
-    });
-
-    const energy = average(energies);
-
-    setText(
-
-        'waveEnergy',
-
-        formatValue(energy, '', 2).trim()
-
-    );
+    }));
 
     const direction = circularMean(
 
-        rows72.map(row => row.swell_wave_direction),
+        values(rows72, 'swell_wave_direction'),
 
-        rows72.map(row => row.swell_wave_height)
-
-    );
-
-    setText(
-
-        'recentSwellDirection',
-
-        compassDirection(direction)
+        values(rows72, 'swell_wave_height')
 
     );
 
-    const recentTemperature = average(
+    const now = Date.now();
 
-        recentRows(24).map(row => row.sea_surface_temperature)
+    const recentTemperature = recent(
+
+        24,
+
+        'sea_surface_temperature',
+
+        avg
 
     );
 
-    const olderTemperature = average(
+    const olderTemperature = avg(
 
         marineData.rows.filter(row =>
 
@@ -3836,123 +4670,490 @@ function renderRecentMarineAnalysis() {
 
     );
 
-    let trend = null;
-
-    if (
+    const trend =
 
         Number.isFinite(recentTemperature) &&
 
         Number.isFinite(olderTemperature)
 
-    ) {
+            ? recentTemperature - olderTemperature
 
-        trend = recentTemperature - olderTemperature;
+            : null;
 
-    }
+    renderCards('marineRecentCards', [
+
+        {
+
+            label: 'Houle maximale — 24 h',
+
+            value: fmt(swell24, 'm', 2)
+
+        },
+
+        {
+
+            label: 'Houle maximale — 72 h',
+
+            value: fmt(swell72, 'm', 2)
+
+        },
+
+        {
+
+            label: 'Houle maximale — 7 jours',
+
+            value: fmt(swell7, 'm', 2)
+
+        },
+
+        {
+
+            label: 'Houle maximale — 14 jours',
+
+            value: fmt(swell14, 'm', 2)
+
+        },
+
+        {
+
+            label: 'Jours de faible agitation',
+
+            value: validDays.length
+
+                ? calmDays + ' / ' + validDays.length
+
+                : 'N/D',
+
+            sub: 'Vagues max. ≤ 0,5 m. ' +
+
+                validDays.length + '/14 jours exploitables.'
+
+        },
+
+        {
+
+            label: 'Indice relatif de houle — 72 h',
+
+            value: fmt(energy, '', 2),
+
+            sub: 'Moyenne de H² × T (m²·s)'
+
+        },
+
+        {
+
+            label: 'Direction dominante houle — 72 h',
+
+            value: compass(direction)
+
+        },
+
+        {
+
+            label: 'Évolution thermique — 7 jours',
+
+            value: signed(trend, '°C')
+
+        }
+
+    ]);
 
     setText(
 
-        'temperatureTrend',
+        'marineAnalysis',
 
-        Number.isFinite(trend)
+        'Houle maximale modélisée sur 72 heures : ' +
 
-            ? (trend >= 0 ? '+' : '') +
+        fmt(swell72, 'm', 2) + '. ' +
 
-                trend.toFixed(1) + ' °C'
+        'Houle maximale disponible sur 14 jours : ' +
 
-            : 'N/D'
+        fmt(swell14, 'm', 2) + '. ' +
 
-    );
+        (validDays.length
 
-    let text = '';
+            ? calmDays +
 
-    if (Number.isFinite(swell72)) {
+              ' jour(s) de faible agitation parmi ' +
 
-        text +=
+              validDays.length + ' jours exploitables. '
 
-            'La houle maximale modélisée au cours ' +
-
-            'des 72 dernières heures est de ' +
-
-            swell72.toFixed(2) + ' m. ';
-
-    }
-
-    if (Number.isFinite(swell14)) {
-
-        text +=
-
-            'Le maximum disponible sur 14 jours atteint ' +
-
-            swell14.toFixed(2) + ' m. ';
-
-    }
-
-    if (validDays.length) {
-
-        text +=
-
-            calmDays + ' jour(s) de faible agitation ' +
-
-            'ont été identifiés parmi les ' +
-
-            validDays.length + ' jours exploitables, ' +
-
-            'selon un seuil de vagues de 0,5 m. ';
-
-    }
-
-    if (Number.isFinite(energy)) {
-
-        text +=
-
-            'L’indice relatif de houle sur 72 heures est de ' +
-
-            energy.toFixed(2) + ' m²·s. ';
-
-    }
-
-    if (Number.isFinite(trend)) {
-
-        text +=
-
-            'La température de surface a varié de ' +
-
-            (trend >= 0 ? '+' : '') +
-
-            trend.toFixed(1) +
-
-            ' °C entre les dernières 24 heures et ' +
-
-            'la période située 6 à 7 jours auparavant. ';
-
-    }
-
-    if (!text) {
-
-        text =
-
-            'Données historiques insuffisantes ' +
-
-            'pour produire une synthèse. ';
-
-    }
-
-    text +=
+            : 'Historique incomplet. ') +
 
         'L’agitation passée peut influencer la visibilité ' +
 
-        'sous-marine, mais celle-ci dépend également de la ' +
+        'sous-marine. Les fonds, la profondeur, les courants ' +
 
-        'profondeur, des sédiments, des courants, ' +
+        'et l’exposition du spot doivent également être étudiés.'
 
-        'des précipitations et de l’exposition du spot. ' +
+    );
 
-        'Ces indicateurs ne mesurent pas directement ' +
+}
 
-        'la visibilité sous-marine.';
 
-    setText('marineAnalysis', text);
+// ========================================
+// CUMUL DES PRECIPITATIONS
+// ========================================
+
+function recentRain(hours) {
+
+    if (!weatherData) return null;
+
+    const now = Date.now();
+
+    const end = Math.floor(now / HOUR) * HOUR;
+
+    const start = end - hours * HOUR;
+
+    // Les précipitations horaires correspondent
+    // à l'heure précédant leur horodatage.
+
+    const rows = weatherData.rows.filter(row =>
+
+        row.timestamp > start &&
+
+        row.timestamp <= end
+
+    );
+
+    if (rows.length !== hours) return null;
+
+    return sum(values(rows, 'precipitation'));
+
+}
+
+
+// ========================================
+// ANALYSE METEOROLOGIQUE RECENTE
+// ========================================
+
+function renderWeatherRecent() {
+
+    if (!weatherData) return;
+
+    const recent = (hours, key, fn) =>
+
+        fn(values(recentRows(weatherData, hours), key));
+
+    const rain24 = recentRain(24);
+
+    const rain48 = recentRain(48);
+
+    const rain72 = recentRain(72);
+
+    const rain7 = recentRain(168);
+
+    const rain14 = recentRain(336);
+
+    const wind24 = recent(24, 'wind_speed_10m', avg);
+
+    const wind72 = recent(72, 'wind_speed_10m', avg);
+
+    const gust7 = recent(168, 'wind_gusts_10m', max);
+
+    const rows72 = recentRows(weatherData, 72);
+
+    const rows7 = recentRows(weatherData, 168);
+
+    const direction72 = circularMean(
+
+        values(rows72, 'wind_direction_10m'),
+
+        values(rows72, 'wind_speed_10m')
+
+    );
+
+    const direction7 = circularMean(
+
+        values(rows7, 'wind_direction_10m'),
+
+        values(rows7, 'wind_speed_10m')
+
+    );
+
+    const historical = historyDates().slice(0, 14)
+
+        .map(date => dayRows(weatherData, date));
+
+    const validRainDays = historical.filter(rows =>
+
+        rows.length >= 23 &&
+
+        rows.every(row => Number.isFinite(row.precipitation))
+
+    );
+
+    const dryDays = validRainDays.filter(rows =>
+
+        sum(values(rows, 'precipitation')) <= 0.5
+
+    ).length;
+
+    const validWindDays = historical.filter(rows =>
+
+        rows.length >= 23 &&
+
+        rows.every(row => Number.isFinite(row.wind_speed_10m))
+
+    );
+
+    const calmDays = validWindDays.filter(rows =>
+
+        max(values(rows, 'wind_speed_10m')) <= 15
+
+    ).length;
+
+    const now = Date.now();
+
+    const pressureRows = weatherData.rows.filter(row =>
+
+        row.timestamp <= now &&
+
+        Number.isFinite(row.pressure_msl)
+
+    );
+
+    const latestPressure = pressureRows.at(-1);
+
+    const previousPressure = latestPressure
+
+        ? pressureRows.find(row =>
+
+            row.timestamp ===
+
+                latestPressure.timestamp - 24 * HOUR
+
+        )
+
+        : null;
+
+    const pressureTrend =
+
+        latestPressure && previousPressure
+
+            ? latestPressure.pressure_msl -
+
+                previousPressure.pressure_msl
+
+            : null;
+
+    renderCards('weatherRecentCards', [
+
+        {
+
+            label: 'Précipitations — 24 h',
+
+            value: fmt(rain24, 'mm')
+
+        },
+
+        {
+
+            label: 'Précipitations — 48 h',
+
+            value: fmt(rain48, 'mm')
+
+        },
+
+        {
+
+            label: 'Précipitations — 72 h',
+
+            value: fmt(rain72, 'mm')
+
+        },
+
+        {
+
+            label: 'Précipitations — 7 jours',
+
+            value: fmt(rain7, 'mm')
+
+        },
+
+        {
+
+            label: 'Précipitations — 14 jours',
+
+            value: fmt(rain14, 'mm')
+
+        },
+
+        {
+
+            label: 'Vent moyen — 24 h',
+
+            value: fmt(wind24, 'km/h', 0)
+
+        },
+
+        {
+
+            label: 'Vent moyen — 72 h',
+
+            value: fmt(wind72, 'km/h', 0)
+
+        },
+
+        {
+
+            label: 'Rafales maximales — 7 jours',
+
+            value: fmt(gust7, 'km/h', 0)
+
+        },
+
+        {
+
+            label: 'Vent dominant — 72 h',
+
+            value: compass(direction72)
+
+        },
+
+        {
+
+            label: 'Vent dominant — 7 jours',
+
+            value: compass(direction7)
+
+        },
+
+        {
+
+            label: 'Jours sans pluie notable',
+
+            value: validRainDays.length
+
+                ? dryDays + ' / ' + validRainDays.length
+
+                : 'N/D',
+
+            sub: 'Précipitations ≤ 0,5 mm par jour'
+
+        },
+
+        {
+
+            label: 'Jours de vent faible',
+
+            value: validWindDays.length
+
+                ? calmDays + ' / ' + validWindDays.length
+
+                : 'N/D',
+
+            sub: 'Vent maximum ≤ 15 km/h'
+
+        },
+
+        {
+
+            label: 'Évolution de la pression — 24 h',
+
+            value: signed(pressureTrend, 'hPa')
+
+        }
+
+    ]);
+
+    let analysis = '';
+
+    if (Number.isFinite(rain72)) {
+
+        analysis +=
+
+            'Le cumul de précipitations des 72 dernières ' +
+
+            'heures est de ' + fmt(rain72, 'mm') + '. ';
+
+    }
+
+    if (Number.isFinite(rain7)) {
+
+        analysis +=
+
+            'Le cumul sur 7 jours atteint ' +
+
+            fmt(rain7, 'mm') + '. ';
+
+    }
+
+    if (Number.isFinite(wind72)) {
+
+        analysis +=
+
+            'Le vent moyen sur 72 heures est de ' +
+
+            fmt(wind72, 'km/h', 0) + '. ';
+
+    }
+
+    if (Number.isFinite(direction72)) {
+
+        analysis +=
+
+            'La direction moyenne pondérée du vent est ' +
+
+            compass(direction72) + '. ';
+
+    }
+
+    if (Number.isFinite(gust7)) {
+
+        analysis +=
+
+            'Les rafales maximales disponibles sur 7 jours ' +
+
+            'atteignent ' + fmt(gust7, 'km/h', 0) + '. ';
+
+    }
+
+    if (Number.isFinite(pressureTrend)) {
+
+        analysis +=
+
+            'La pression atmosphérique a évolué de ' +
+
+            signed(pressureTrend, 'hPa') +
+
+            ' sur 24 heures. ';
+
+    }
+
+    if (validRainDays.length) {
+
+        analysis +=
+
+            dryDays +
+
+            ' jour(s) sans pluie notable parmi ' +
+
+            validRainDays.length +
+
+            ' jours exploitables. ';
+
+    }
+
+    if (!analysis) {
+
+        analysis = 'Historique météorologique insuffisant. ';
+
+    }
+
+    analysis +=
+
+        'Les précipitations sur le spot constituent un ' +
+
+        'indicateur partiel du risque de turbidité. ' +
+
+        'Les pluies sur les bassins versants voisins, ' +
+
+        'le débit des rivières, la nature des fonds ' +
+
+        'et les courants doivent aussi être pris en compte.';
+
+    setText('weatherAnalysis', analysis);
 
 }
 
