@@ -361,6 +361,7 @@ html {
     <div class="navigation">
 
         <a href="#windowSummarySection">Synthèse</a>
+        <a href="#speciesSection">Espèces</a>
         <a href="#visibilitySection">👁 Visibilité</a>
 <a href="#windMapSection">🧭 Vents</a>
 <a href="#tideSection">🌊 Marées</a>
@@ -389,6 +390,8 @@ html {
 
 <h2 class="section-title" id="windowSummarySection">SYNTHÈSE DES CRÉNEAUX PRÉFÉRENTIELS</h2>
 <div class="panel"><div id="windowSummary" class="analysis">En attente des marées et de la météo.</div><p class="notice">Conditions modélisées pendant les créneaux de marée, non une recommandation de mise à l’eau. Les moyennes ne remplacent pas les maxima ni les conditions locales.</p></div>
+<h2 class="section-title" id="speciesSection">🐟 ESPÈCES POTENTIELLEMENT PRÉSENTES</h2>
+<div class="panel"><h2>Présences historiques locales — GBIF</h2><p class="notice">Sélection de 21 espèces marines, à environ 20 km du spot, sur les 20 années civiles incluant l’année actuelle. Le mois de la journée sélectionnée et les deux mois voisins sont comparés aux observations historiques. Aucun croisement avec la météo, la lune ou la visibilité.</p><div id="speciesStatus" class="status">En attente du spot.</div><button id="speciesRetry" class="wind-day-button">Relancer la recherche</button><div class="table-scroll"><table><thead><tr><th>Espèce</th><th>Présence historique</th><th>Même mois</th><th>Mois voisins</th><th>Total annuel cumulé</th></tr></thead><tbody id="speciesTable"></tbody></table></div><p class="notice">Les chiffres sont des enregistrements GBIF, pas des poissons ni des probabilités. Les données peuvent provenir de campagnes scientifiques, collections ou observations ; des doublons et biais saisonniers sont possibles. Une absence de données ne signifie pas absence de l’espèce. Profondeur et habitat non filtrés. La présence ne signifie pas que la capture est autorisée. <a href="https://www.gbif.org/" target="_blank" rel="noopener">Source GBIF et contributeurs</a> ; chaque nom ouvre la recherche source.</p></div>
 <h2 class="section-title" id="visibilitySection">👁 POTENTIEL DE VISIBILITÉ SOUS-MARINE</h2>
 <div class="panel">
   <div class="value" id="visibilityScore">N/D</div>
@@ -964,7 +967,7 @@ html {
 
 <footer>
 
-    PROJECT SPEAR V1.9.1 — UNDERWATER VISIBILITY INTELLIGENCE
+    PROJECT SPEAR V2.0 — BIODIVERSITÉ LOCALE
 
 </footer>
 
@@ -5430,7 +5433,7 @@ function updateSynthesis(){
         const past=(marineData?.rows||[]).filter(r=>r.timestamp<anchor&&r.timestamp>=anchor-72*HOUR);
         const waves=peak(past,'wave_height'), swell=peak(past,'swell_wave_height');
         const agitation=Number.isFinite(waves)?(waves>=1.5?'Épisode agité selon le seuil indicatif de 1,5 m.':waves<=.5?'Faible agitation modélisée selon le seuil de 0,5 m.':'Agitation intermédiaire selon les seuils indicatifs.'):'Historique insuffisant.';
-        section('🐟 Faune et flore',[['Phase lunaire',moonPhase(anchor)],['Vagues max. 72 h avant le créneau',fmt(waves,'m',2)],['Houle max. 72 h avant le créneau',fmt(swell,'m',2)],['Eau de surface',fmt(mean(m,'sea_surface_temperature'),'°C')],['Présence des poissons près du littoral','Non déterminable']],agitation+' La houle peut modifier les habitats et la disponibilité des proies, mais la météo et la lune seules ne permettent pas de prédire la présence des poissons. Effet variable selon espèces, saison et habitat ; aucune prévision de flore.');
+        section('🐟 Faune et flore',[['Phase lunaire',moonPhase(anchor)],['Vagues max. 72 h avant le créneau',fmt(waves,'m',2)],['Houle max. 72 h avant le créneau',fmt(swell,'m',2)],['Eau de surface',fmt(mean(m,'sea_surface_temperature'),'°C')],['Espèces locales','Voir la section Espèces ci-dessous']],agitation+' La houle peut modifier les habitats et la disponibilité des proies, mais la météo et la lune seules ne permettent pas de prédire la présence des poissons. Effet variable selon espèces, saison et habitat ; aucune prévision de flore.');
         section('☀️ Météo',[['Temps',codes.join(' / ')||'N/D'],['Air',fmt(mean(w,'temperature_2m'),'°C')],['Vent',fmt(mean(w,'wind_speed_10m'),'km/h',0)+' · '+compass(representativeWind(w).direction)],['Rafales max.',fmt(peak(w,'wind_gusts_10m'),'km/h',0)],['Pluie horaire max.',fmt(peak(w,'precipitation'),'mm')]]);
         addForecastWindMap(card,w);
         section('🌊 Météo marine',[['Houle',fmt(mean(m,'swell_wave_height'),'m',2)+' · max. '+fmt(peak(m,'swell_wave_height'),'m',2)],['Période et provenance',fmt(mean(m,'swell_wave_period'),'s')+' · '+dir(m,'swell_wave_direction','swell_wave_height')],['Vagues max.',fmt(peak(m,'wave_height'),'m',2)],['Mer du vent max.',fmt(peak(m,'wind_wave_height'),'m',2)],['Courant max.',fmt(peak(m,'current_knots'),'nd',2)],['Direction du courant',dir(m,'ocean_current_direction','current_knots')],['Température de l’eau',fmt(mean(m,'sea_surface_temperature'),'°C')]]);
@@ -5471,6 +5474,63 @@ function updateComments(){
     say('visibilityHistoryChart',days.length?'Meilleur indice journalier prévu : '+fmt(days[0].score,'/100',0)+' le '+formatDay(days[0].date)+'. Indice non calibré, pas une mesure de visibilité.':'Prévisions d’indice insuffisantes.');
     say('visibilityFactors',h?'Épisode historique maximal : '+event(h,'swell_wave_height','m',2)+' à '+fmt(h.swell_wave_period,'s')+'. Pluie sur 72 h : '+fmt(recentRain(72),'mm')+'. Les pénalités ci-dessus restent expérimentales.':'Historique marin insuffisant.');
 }
+
+// V2.0 - Observations historiques, sans modele de presence meteorologique.
+const SPECIES_CATALOG = [
+ ['Bar commun','Dicentrarchus labrax'],['Bar mouchete','Dicentrarchus punctatus'],['Dorade royale','Sparus aurata'],['Sar commun','Diplodus sargus'],['Sar a tete noire','Diplodus vulgaris'],['Dorade grise','Spondyliosoma cantharus'],['Vieille','Labrus bergylta'],['Lieu jaune','Pollachius pollachius'],['Mulet lippu','Chelon labrosus'],['Maigre','Argyrosomus regius'],['Dentice commun','Dentex dentex'],['Seriole','Seriola dumerili'],['Bonite','Sarda sarda'],['Rouget-barbet de roche','Mullus surmuletus'],['Turbot','Scophthalmus maximus'],['Sole commune','Solea solea'],['Seiche','Sepia officinalis'],['Poulpe commun','Octopus vulgaris'],['Calmar commun','Loligo vulgaris'],['Homard europeen','Homarus gammarus'],['Araignee de mer','Maja brachydactyla']
+];
+const SPECIES_RADIUS=20, SPECIES_CACHE=30*24*HOUR;
+let speciesResults=[], speciesRun=0, speciesAbort=null, speciesDone=false;
+function speciesGeometry(spot){
+ const ring=[];
+ for(let a=0;a<360;a+=10){const p=windDestination(spot.lat,spot.lon,a,SPECIES_RADIUS*1000);ring.push(p[1].toFixed(6)+' '+p[0].toFixed(6));}
+ ring.push(ring[0]); return 'POLYGON(('+ring.join(',')+'))';
+}
+function speciesParams(spot,name){
+ const year=Number(localDate(Date.now()).slice(0,4));
+ return new URLSearchParams({scientificName:name,geometry:speciesGeometry(spot),year:(year-19)+','+year,hasCoordinate:'true',hasGeospatialIssue:'false',occurrenceStatus:'PRESENT',limit:'0',facet:'month',facetLimit:'12'});
+}
+async function speciesQuery(spot,item,signal){
+ const params=speciesParams(spot,item[1]);
+ const key='species_v20_'+params.toString();
+ let data=getCache(key,SPECIES_CACHE);
+ if(!data){
+  const res=await fetch('https://api.gbif.org/v1/occurrence/search?'+params,{signal});
+  if(!res.ok)throw Error('GBIF HTTP '+res.status);
+  data=await res.json();
+  if(!Number.isFinite(data.count)||!Array.isArray(data.facets))throw Error('Réponse GBIF incomplète');
+  setCache(key,data);
+ }
+ const months=Array(12).fill(0);
+ const facet=data.facets.find(f=>String(f.field).toLowerCase()==='month');
+ if(data.count && !facet)throw Error('Ventilation mensuelle indisponible');
+ for(const c of facet?.counts||[]){const i=Number(c.name)-1;if(i>=0&&i<12&&Number.isFinite(c.count))months[i]=c.count;}
+ return {item,months,total:data.count};
+}
+function renderSpecies(){
+ const month=Number(daySelector.value.slice(5,7)); if(!month)return;
+ const monthName=new Intl.DateTimeFormat('fr-FR',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2020,month-1,15)));
+ const body=$('speciesTable');body.replaceChildren();
+ const rows=speciesResults.filter(r=>!r.error&&r.total>0).map(r=>({...r,exact:r.months[month-1],near:r.months[(month+10)%12]+r.months[month%12]})).sort((a,b)=>Number(b.exact>0)-Number(a.exact>0)||Number(b.near>0)-Number(a.near>0)||b.exact-a.exact||b.near-a.near||a.item[0].localeCompare(b.item[0],'fr'));
+ for(const r of rows){
+  const tr=body.insertRow();const name=tr.insertCell();const link=document.createElement('a');link.href='https://www.gbif.org/occurrence/search?'+speciesParams(selectedSpot,r.item[1]);link.target='_blank';link.rel='noopener';link.style.color='#bae6fd';link.textContent=r.item[0];name.append(link,document.createElement('br'));const latin=document.createElement('i');latin.textContent=r.item[1];name.append(latin);
+  const status=r.exact?'Documentée en '+monthName:r.near?'Documentée un mois voisin':'Documentée à une autre période / mois inconnu';
+  [status,String(r.exact),String(r.near),String(r.total)].forEach(v=>tr.insertCell().textContent=v);
+ }
+ const failed=speciesResults.filter(r=>r.error).length;
+ setText('speciesStatus',(speciesDone?'Recherche terminée':'Recherche en cours')+' : '+speciesResults.length+'/'+SPECIES_CATALOG.length+' espèces examinées. '+rows.filter(r=>r.exact).length+' documentée(s) en '+monthName+'. '+(failed?failed+' requête(s) indisponible(s). ':'')+(speciesDone&&!rows.length?'Aucune présence documentée dans les réponses disponibles. ':''));
+}
+async function loadSpecies(){
+ if(!selectedSpot)return;
+ const run=++speciesRun; if(speciesAbort)speciesAbort.abort();speciesAbort=new AbortController();const signal=speciesAbort.signal;
+ const spot={...selectedSpot};speciesResults=[];speciesDone=false;renderSpecies();
+ let cursor=0;
+ async function worker(){while(cursor<SPECIES_CATALOG.length&&run===speciesRun){const item=SPECIES_CATALOG[cursor++];let result;try{result=await speciesQuery(spot,item,signal);}catch(e){if(signal.aborted)return;result={item,error:true};}if(run!==speciesRun)return;speciesResults.push(result);renderSpecies();}}
+ await Promise.all(Array.from({length:3},worker));if(run===speciesRun){speciesDone=true;renderSpecies();}
+}
+map.on('click',()=>{loadSpecies();});
+daySelector.addEventListener('change',renderSpecies);
+$('speciesRetry').addEventListener('click',loadSpecies);
 
 </script>
 
