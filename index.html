@@ -15,7 +15,9 @@ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
+<script src="https://cdn.jsdelivr.net/npm/proj4@2.11.0/dist/proj4.js"></script>
 <style>
+.iso-label{color:white;background:#082f49;border-radius:4px;font:bold 12px Arial;text-align:center;white-space:nowrap} 
 
 * {
     box-sizing: border-box;
@@ -329,6 +331,9 @@ html {
 }
 
 .wind-day-button{background:#173c54;color:#bae6fd;border:1px solid #47738b;border-radius:6px;padding:8px;cursor:pointer}.wind-day-button[aria-pressed="true"]{background:#0e7490}
+
+#speciesDialog{background:#102b40;color:white;border:1px solid #47738b;border-radius:12px;width:min(680px,92vw);max-height:85vh;overflow:auto;padding:20px}#speciesDialog::backdrop{background:#0009}#speciesDialog a{color:#7dd3fc}.species-months{display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:6px}.species-months div{padding:9px;background:#173c54;border-radius:5px}.species-months .species-current{outline:2px solid #38bdf8}
+.species-photo{margin:12px 0}.species-photo img{width:100%;max-height:340px;object-fit:contain;background:#071b2b}.species-photo figcaption,.species-photo small{font-size:12px;color:#a4c7da;display:block;margin:5px 0}#regLinks a{color:#7dd3fc}#printInfo{display:none}.report-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px} @media print{body,header,.panel,.card,.port-info{background:white!important;color:#111!important}*{box-shadow:none!important}#map,#bathySection,#bathySection+.panel,.leaflet-container,.navigation,.report-actions,button,select,input,dialog,footer{display:none!important}#printInfo{display:block;color:#111} .notice,.label,.subvalue,.status,.analysis,.section-title,th,a{color:#222!important}.panel{break-inside:avoid;border:1px solid #ccc;padding:10px}.chart-container{height:200px}.table-scroll{overflow:visible}table{width:100%}td,th{white-space:normal;font-size:8px;padding:3px}.container{max-width:none;padding:0}.grid{grid-template-columns:repeat(3,1fr)}@page{size:A4;margin:12mm}}
 </style>
 
 </head>
@@ -342,7 +347,7 @@ html {
 
 </header>
 
-<div id="map"></div>
+<div id="map"></div><div class="report-actions"><button id="gpsButton" class="wind-day-button">📍 Ma position</button><span id="gpsStatus" role="status" class="notice"></span></div>
 
 <div id="coordinates">
     Sélectionnez un spot en mer sur la carte
@@ -356,13 +361,14 @@ html {
 
 <div id="report" hidden>
 
+<p id="printInfo"></p>
     <!-- NAVIGATION -->
 
     <div class="navigation">
 
         <a href="#windowSummarySection">Synthèse</a>
         <a href="#bathySection">Bathymétrie</a>
-        <a href="#speciesSection">Espèces</a>
+        <a href="#speciesSection">Espèces</a><a href="#regSection">Réglementation</a><button id="exportReport" class="wind-day-button">📄 Export PDF</button>
         <a href="#visibilitySection">👁 Visibilité</a>
 <a href="#windMapSection">🧭 Vents</a>
 <a href="#tideSection">🌊 Marées</a>
@@ -391,10 +397,17 @@ html {
 
 <h2 class="section-title" id="windowSummarySection">SYNTHÈSE DES CRÉNEAUX PRÉFÉRENTIELS</h2>
 <div class="panel"><div id="windowSummary" class="analysis">En attente des marées et de la météo.</div><p class="notice">Conditions modélisées pendant les créneaux de marée, non une recommandation de mise à l’eau. Les moyennes ne remplacent pas les maxima ni les conditions locales.</p></div>
-<h2 class="section-title" id="bathySection">CARTOGRAPHIE MARINE — SHOM & LITTO3D</h2>
-<div class="panel"><h2>Carte marine locale</h2><label for="marineMapMode">Fond cartographique</label><select id="marineMapMode"><option value="bathy">Bathymétrie Litto3D / MNT / EMODnet</option><option value="raster">SHOM RasterMarine (test du flux)</option><option value="satellite">Satellite Esri</option></select><p id="rasterStatus" class="notice" role="status">RasterMarine : sélectionnez ce fond pour tester son accès. Le SHOM propose ce flux par abonnement.</p><p class="notice"><a href="https://data.shom.fr/" target="_blank" rel="noopener">Consulter le portail officiel du SHOM</a> · <a href="https://diffusion.shom.fr/rastermarine25.html" target="_blank" rel="noopener">Conditions d’accès RasterMarine</a></p><div id="bathyMap" style="height:420px; width:100%; background:#102b40; border-radius:8px"></div><label for="bathyOpacity">Opacité des couches bathymétriques</label> <input id="bathyOpacity" type="range" min="0" max="100" value="100" style="width:100%"><p id="bathyStatus" class="notice"></p><p class="notice">Priorité visuelle à Litto3D, puis aux MNT côtiers et régionaux du Shom, puis EMODnet. Le menu de couches permet d’isoler chaque source. Les couleurs et références verticales peuvent différer selon les produits. Aucun calcul de profondeur au clic : le WMS raster Shom ne fournit pas cette interrogation. Ne pas utiliser pour la navigation. <a href="https://data.shom.fr/" target="_blank" rel="noopener">Catalogue Shom</a> · <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet</a></p></div>
+<h2 class="section-title" id="regSection">RÉSERVES MARINES ET RÉGLEMENTATION</h2><div class="panel"><h2>Protection du milieu marin — OFB</h2><p id="ampStatus" role="status">En attente du spot.</p><div id="ampResults"></div><button id="ampRetry" class="wind-day-button">Réinterroger les périmètres</button><p class="notice">Couche bleue/violette selon le style OFB dans le menu de la carte locale : aires marines protégées, pas une carte des interdictions. Les limites et les arrêtés temporaires ne sont pas exhaustifs. Aucun résultat ne vaut autorisation. Source : OFB, Licence Ouverte Etalab.</p><h3>Textes officiels à vérifier pour la date de sortie</h3><div id="regLinks"></div><p class="notice">Vérifier auprès de la DIRM compétente les interdictions locales, périodes, tailles, quotas, déclarations, arrêtés temporaires et règles spécifiques à la réserve. La réglementation effective du point n’est pas calculée automatiquement.</p></div><h2 class="section-title" id="bathySection">CARTOGRAPHIE MARINE — SHOM & LITTO3D</h2>
+<div class="panel"><h2>Carte marine locale — données ouvertes</h2>
+<label for="marineMapMode">Fond cartographique</label><select id="marineMapMode"><option value="bathy">Bathymétrie Litto3D / MNT / EMODnet</option><option value="satellite">Satellite Esri</option></select>
+<div id="bathyMap" style="height:420px;width:100%;background:#102b40;border-radius:8px"></div>
+<h3>Isobathes Litto3D — 2, 5, 10, 15 et 20 m</h3><p class="notice">Importez les dalles MNT ASC Litto3D métropole en Lambert-93, extraites de leur archive (pas les grilles qualité). Le WMS ne fournit pas les altitudes numériques. <a href="https://diffusion.shom.fr/donnees/altimetrie-littorale.html" target="_blank" rel="noopener">Télécharger les données SHOM</a>. Les fichiers restent dans votre navigateur.</p><label for="isoFiles">Dalles ASC (4 maximum)</label><input id="isoFiles" type="file" accept=".asc" multiple style="display:block;max-width:100%;margin:12px 0"><label for="isoDatum">Altitude du zéro de profondeur choisi dans le référentiel du MNT (m)</label><input id="isoDatum" type="number" step="0.01" placeholder="Ex. 0 pour zéro du MNT" style="display:block;padding:10px;max-width:100%;margin:8px 0"><p class="notice">Renseignez 0 pour des courbes sous le zéro altimétrique du fichier, ou la cote locale vérifiée du zéro hydrographique pour des profondeurs LAT. Pas de conversion automatique ni de correction de marée.</p><button id="isoZoom" disabled>Zoom sur les courbes</button><p id="isoStatus" role="status" class="notice">En attente des grilles numériques.</p><p style="line-height:2"><span style="color:#facc15">━ 2 m</span> · <span style="color:#4ade80">━ 5 m</span> · <span style="color:#22d3ee">━ 10 m</span> · <span style="color:#60a5fa">━ 15 m</span> · <span style="color:#c084fc">━ 20 m</span></p>
+<label for="bathyOpacity">Opacité du relief bathymétrique</label><input id="bathyOpacity" type="range" min="0" max="100" value="100" style="width:100%">
+<p id="bathyStatus" class="notice" role="status"></p><p id="depthStatus" class="analysis" role="status">Cliquez sur la carte locale pour interroger la profondeur moyenne EMODnet.</p>
+<p class="notice">Le menu de couches permet d’afficher les fonds géologiques (Shom 2025, 1:50 000), les épaves et obstructions (Shom, CC BY-SA 4.0), les roches et balises OpenSeaMap, et les courbes EMODnet (généralisées, à partir de 50 m). Les valeurs au clic sont des moyennes de mailles EMODnet (~115 m), non des sondes mesurées ni des profondeurs Litto3D. Référence LAT, sans correction de marée. La couverture et les couleurs varient selon les sources. Ne pas utiliser pour la navigation ou pour décider de la sécurité d’une immersion.</p>
+<p class="notice"><a href="https://dx.doi.org/10.17183/HOM_GEOL_NATURES_FOND_50" target="_blank" rel="noopener">Shom, 2025. Natures de fond au 1/50 000</a> · <a href="https://dx.doi.org/10.17183/EPAVES_OBSTRUCTIONS" target="_blank" rel="noopener">Shom, épaves et obstructions</a> · <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet</a></p></div>
 <h2 class="section-title" id="speciesSection">🐟 ESPÈCES POTENTIELLEMENT PRÉSENTES</h2>
-<div class="panel"><h2>Présences historiques locales — GBIF</h2><p class="notice">Sélection de 22 espèces marines, à environ 20 km du spot, sur les 20 années civiles incluant l’année actuelle. Le mois de la journée sélectionnée et les deux mois voisins sont comparés aux observations historiques. Aucun croisement avec la météo, la lune ou la visibilité.</p><div id="speciesStatus" class="status">En attente du spot.</div><button id="speciesRetry" class="wind-day-button">Relancer la recherche</button><div class="table-scroll"><table><thead><tr><th>Espèce</th><th>Présence historique</th><th>Même mois</th><th>Mois voisins</th><th>Total annuel cumulé</th></tr></thead><tbody id="speciesTable"></tbody></table></div><p class="notice">Les chiffres sont des enregistrements GBIF, pas des poissons ni des probabilités. Les données peuvent provenir de campagnes scientifiques, collections ou observations ; des doublons et biais saisonniers sont possibles. Une absence de données ne signifie pas absence de l’espèce. Profondeur et habitat non filtrés. La présence ne signifie pas que la capture est autorisée. <a href="https://www.gbif.org/" target="_blank" rel="noopener">Source GBIF et contributeurs</a> ; chaque nom ouvre la recherche source.</p></div>
+<div class="panel"><h2>Présences historiques locales — GBIF</h2><p class="notice">Sélection de 22 espèces marines, à environ 20 km du spot, sur les 20 années civiles incluant l’année actuelle. Le mois de la journée sélectionnée et les deux mois voisins sont comparés aux observations historiques. Aucun croisement avec la météo, la lune ou la visibilité.</p><label for="speciesProfileSelect">Consulter une fiche parmi les 22 espèces</label><select id="speciesProfileSelect"></select><button id="speciesOpen" class="wind-day-button">Ouvrir la fiche</button><dialog id="speciesDialog"><button id="speciesClose" class="wind-day-button">Fermer</button><div id="speciesProfileBody"></div></dialog><div id="speciesStatus" class="status">En attente du spot.</div><button id="speciesRetry" class="wind-day-button">Relancer la recherche</button><div class="table-scroll"><table><thead><tr><th>Espèce</th><th>Présence historique</th><th>Même mois</th><th>Mois voisins</th><th>Total annuel cumulé</th></tr></thead><tbody id="speciesTable"></tbody></table></div><p class="notice">Les chiffres sont des enregistrements GBIF, pas des poissons ni des probabilités. Les données peuvent provenir de campagnes scientifiques, collections ou observations ; des doublons et biais saisonniers sont possibles. Une absence de données ne signifie pas absence de l’espèce. Profondeur et habitat non filtrés. La présence ne signifie pas que la capture est autorisée. <a href="https://www.gbif.org/" target="_blank" rel="noopener">Source GBIF et contributeurs</a> ; chaque nom ouvre la recherche source ; le bouton Fiche ouvre la description biologique.</p></div>
 <h2 class="section-title" id="visibilitySection">👁 POTENTIEL DE VISIBILITÉ SOUS-MARINE</h2>
 <div class="panel">
   <div class="value" id="visibilityScore">N/D</div>
@@ -970,7 +983,7 @@ html {
 
 <footer>
 
-    PROJECT SPEAR V2.2 — CARTOGRAPHIE MARINE & BIODIVERSITÉ
+    PROJECT SPEAR V2.6 — CARTOGRAPHIE MARINE & BIODIVERSITÉ
 
 </footer>
 
@@ -5436,7 +5449,7 @@ function updateSynthesis(){
         const past=(marineData?.rows||[]).filter(r=>r.timestamp<anchor&&r.timestamp>=anchor-72*HOUR);
         const waves=peak(past,'wave_height'), swell=peak(past,'swell_wave_height');
         const agitation=Number.isFinite(waves)?(waves>=1.5?'Épisode agité selon le seuil indicatif de 1,5 m.':waves<=.5?'Faible agitation modélisée selon le seuil de 0,5 m.':'Agitation intermédiaire selon les seuils indicatifs.'):'Historique insuffisant.';
-        section('🐟 Faune et flore',[['Phase lunaire',moonPhase(anchor)],['Vagues max. 72 h avant le créneau',fmt(waves,'m',2)],['Houle max. 72 h avant le créneau',fmt(swell,'m',2)],['Eau de surface',fmt(mean(m,'sea_surface_temperature'),'°C')],['Espèces locales','Voir la section Espèces ci-dessous']],agitation+' La houle peut modifier les habitats et la disponibilité des proies, mais la météo et la lune seules ne permettent pas de prédire la présence des poissons. Effet variable selon espèces, saison et habitat ; aucune prévision de flore.');
+        section('🐟 Faune et flore',[['Phase lunaire',moonPhase(anchor)],['Vagues max. 72 h avant le créneau',fmt(waves,'m',2)],['Houle max. 72 h avant le créneau',fmt(swell,'m',2)],['Eau de surface',fmt(mean(m,'sea_surface_temperature'),'°C')],['Espèces locales','Voir la section Espèces ci-dessous']],moonActivityComment(anchor)+' '+agitation+' La houle peut modifier les habitats et la disponibilité des proies, mais la météo et la lune seules ne permettent pas de prédire la présence des poissons. Effet variable selon espèces, saison et habitat ; aucune prévision de flore.');
         section('☀️ Météo',[['Temps',codes.join(' / ')||'N/D'],['Air',fmt(mean(w,'temperature_2m'),'°C')],['Vent',fmt(mean(w,'wind_speed_10m'),'km/h',0)+' · '+compass(representativeWind(w).direction)],['Rafales max.',fmt(peak(w,'wind_gusts_10m'),'km/h',0)],['Pluie horaire max.',fmt(peak(w,'precipitation'),'mm')]]);
         addForecastWindMap(card,w);
         section('🌊 Météo marine',[['Houle',fmt(mean(m,'swell_wave_height'),'m',2)+' · max. '+fmt(peak(m,'swell_wave_height'),'m',2)],['Période et provenance',fmt(mean(m,'swell_wave_period'),'s')+' · '+dir(m,'swell_wave_direction','swell_wave_height')],['Vagues max.',fmt(peak(m,'wave_height'),'m',2)],['Mer du vent max.',fmt(peak(m,'wind_wave_height'),'m',2)],['Courant max.',fmt(peak(m,'current_knots'),'nd',2)],['Direction du courant',dir(m,'ocean_current_direction','current_knots')],['Température de l’eau',fmt(mean(m,'sea_surface_temperature'),'°C')]]);
@@ -5516,7 +5529,7 @@ function renderSpecies(){
  const body=$('speciesTable');body.replaceChildren();
  const rows=speciesResults.filter(r=>!r.error&&r.total>0).map(r=>({...r,exact:r.months[month-1],near:r.months[(month+10)%12]+r.months[month%12]})).sort((a,b)=>Number(b.exact>0)-Number(a.exact>0)||Number(b.near>0)-Number(a.near>0)||b.exact-a.exact||b.near-a.near||a.item[0].localeCompare(b.item[0],'fr'));
  for(const r of rows){
-  const tr=body.insertRow();const name=tr.insertCell();const link=document.createElement('a');link.href='https://www.gbif.org/occurrence/search?'+speciesParams(selectedSpot,r.item[1]);link.target='_blank';link.rel='noopener';link.style.color='#bae6fd';link.textContent=r.item[0];name.append(link,document.createElement('br'));const latin=document.createElement('i');latin.textContent=r.item[1];name.append(latin);
+  const tr=body.insertRow();const name=tr.insertCell();const link=document.createElement('a');link.href='https://www.gbif.org/occurrence/search?'+speciesParams(selectedSpot,r.item[1]);link.target='_blank';link.rel='noopener';link.style.color='#bae6fd';link.textContent=r.item[0];name.append(link,document.createElement('br'));const latin=document.createElement('i');latin.textContent=r.item[1];name.append(latin);const fiche=document.createElement("button");fiche.className="wind-day-button";fiche.textContent="Fiche";fiche.addEventListener("click",()=>openSpeciesProfile(SPECIES_CATALOG.indexOf(r.item)));name.append(document.createElement("br"),fiche);
   const status=r.exact?'Documentée en '+monthName:r.near?'Documentée un mois voisin':'Documentée à une autre période / mois inconnu';
   [status,String(r.exact),String(r.near),String(r.total)].forEach(v=>tr.insertCell().textContent=v);
  }
@@ -5568,79 +5581,154 @@ const BATHY_SOURCES=[
  ['Litto3D Corse','L3D_LIDAR_CORSE_2017_2018_PYR_3857_WMSR',null,[8,41,10,43.5]]
 ];
 let bathyMap=null,bathyControl=null,bathyLayers=[],bathyMarker=null,bathyEpoch=0;
-// RasterMarine : endpoint officiel, sans contournement de l'authentification.
-const RASTER_MARINE_URL = BATHY_SHOM;
-const RASTER_MARINE_LAYER = 'RASTER_MARINE_3857_WMSR';
-let rasterLayer=null, rasterTimer=null, rasterRun=0, bathyActive=[];
+const SHOM_VECTOR='https://services.data.shom.fr/INSPIRE/wms/v';
+let depthRun=0, depthAbort=null, bathyBase=null, bathyRelief=[], savedRelief=[];
 function applyMarineMapMode(){
- if(!bathyMap || !rasterLayer)return;
- const mode=$('marineMapMode').value;
- clearTimeout(rasterTimer); ++rasterRun;
- if(bathyMap.hasLayer(rasterLayer))bathyMap.removeLayer(rasterLayer);
- bathyMap.getPane('tilePane').style.visibility='';
- if(mode==='bathy'){
-   bathyActive.forEach(l=>{if(!bathyMap.hasLayer(l))l.addTo(bathyMap);});
-   if(bathyControl && !bathyControl._map)bathyControl.addTo(bathyMap);
-   $('bathyOpacity').disabled=false;
-   setText('rasterStatus','RasterMarine non activé. Sélectionnez ce fond pour tester son accès.');
-   return;
- }
- if($('bathyOpacity').disabled===false){
-   bathyActive=bathyLayers.slice(1).filter(l=>bathyMap.hasLayer(l));
- }
- if(bathyControl)bathyControl.remove();
- bathyLayers.slice(1).forEach(l=>bathyMap.removeLayer(l));
- $('bathyOpacity').disabled=true;
- if(mode==='satellite'){setText('rasterStatus','Fond satellite Esri. RasterMarine non activé.');return;}
- // Fond opaque neutre : ne jamais confondre le satellite avec une carte marine.
- bathyMap.getPane('tilePane').style.visibility='hidden';
- const run=rasterRun, layer=rasterLayer;
- let ok=0, failed=0;
- layer.off('loading tileload tileerror load');
- function valid(){return run===rasterRun && bathyMap.hasLayer(layer);}
- function report(){if(!valid())return;setText('rasterStatus', ok ? 'RasterMarine : '+ok+' tuile(s) reçue(s)'+(failed?' ; '+failed+' en erreur':'')+'. Une réponse image ne garantit pas la couverture ni les droits de réutilisation.' : 'RasterMarine indisponible ou sans image exploitable. Accès par abonnement possible ; choisissez Bathymétrie ou Satellite.');}
- layer.on('loading',()=>{if(!valid())return;ok=0;failed=0;clearTimeout(rasterTimer);setText('rasterStatus','Test du flux officiel RasterMarine…');rasterTimer=setTimeout(report,12000);});
- layer.on('tileload',()=>{if(valid())ok++;});
- layer.on('tileerror',()=>{if(valid())failed++;});
- layer.on('load',()=>{clearTimeout(rasterTimer);report();});
- setText('rasterStatus','Test du flux officiel RasterMarine…');
- layer.addTo(bathyMap);
+ if(!bathyMap)return;
+ const isBathy=$('marineMapMode').value==='bathy';
+ if(isBathy){savedRelief.forEach(l=>{if(!bathyMap.hasLayer(l))l.addTo(bathyMap);});}
+ else {savedRelief=bathyRelief.filter(l=>bathyMap.hasLayer(l));bathyRelief.forEach(l=>bathyMap.removeLayer(l));}
+ $('bathyOpacity').disabled=!isBathy;
 }
 $('marineMapMode').addEventListener('change',applyMarineMapMode);
-function bathyLabel(s){return s[0]+(s[2]?' - maille nominale '+s[2]+' m':' - resolution locale non verifiee');}
+function bathyLabel(s){return s[0]+(s[2]?' - maille nominale '+s[2]+' m':' - résolution locale non vérifiée');}
+async function sampleLocalDepth(p){
+ const run=++depthRun;if(depthAbort)depthAbort.abort();depthAbort=new AbortController();
+ const controller=depthAbort;
+ const timer=setTimeout(()=>controller.abort(),12000);
+ const coord=p.lat.toFixed(5)+', '+p.lng.toFixed(5);
+ setText('depthStatus','Profondeur EMODnet en cours de recherche — '+coord);
+ try{
+  const url='https://rest.emodnet-bathymetry.eu/depth_sample?geom='+encodeURIComponent('POINT('+p.lng+' '+p.lat+')');
+  const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);
+  const d=await response.json();if(run!==depthRun)return;
+  if(!Number.isFinite(d.avg)||d.avg<0||d.avg>12000)throw new Error('Pas de profondeur marine exploitable');
+  setText('depthStatus','Profondeur moyenne modélisée EMODnet : '+d.avg.toFixed(1)+' m (LAT, maille ~115 m) — '+coord+'. '+(Number.isFinite(d.min)&&Number.isFinite(d.max)&&d.min>=0&&d.max>=d.min?'Plage de la maille : '+d.min.toFixed(1)+' à '+d.max.toFixed(1)+' m. ':'' )+'Ne pas assimiler à une sonde locale.');
+ }catch(e){if(run===depthRun)setText('depthStatus','Profondeur EMODnet indisponible à '+coord+' (couverture, réseau ou accès navigateur).');}
+ finally{clearTimeout(timer);}
+}
 function renderBathy(){
  if(!selectedSpot)return;
- const epoch=++bathyEpoch, p=[selectedSpot.lat,selectedSpot.lon];
- if(!bathyMap){bathyMap=L.map('bathyMap',{maxZoom:19});L.control.scale({imperial:false}).addTo(bathyMap);}
- clearTimeout(rasterTimer); ++rasterRun;
- if(rasterLayer){rasterLayer.off();bathyMap.removeLayer(rasterLayer);}
- bathyMap.getPane('tilePane').style.visibility='';
+ const epoch=++bathyEpoch,p=[selectedSpot.lat,selectedSpot.lon];
+ ++depthRun;if(depthAbort)depthAbort.abort();
+ if(!bathyMap){bathyMap=L.map('bathyMap',{maxZoom:19});L.control.scale({imperial:false}).addTo(bathyMap);bathyMap.on('click',e=>sampleLocalDepth(e.latlng));}
+ if(!bathyMap.getPane('isoPane')){bathyMap.createPane('isoPane');bathyMap.getPane('isoPane').style.zIndex=450;}
  if(bathyControl)bathyControl.remove();
- bathyLayers.forEach(l=>bathyMap.removeLayer(l));bathyLayers=[];
+ bathyLayers.forEach(l=>bathyMap.removeLayer(l));bathyLayers=[];bathyRelief=[];savedRelief=[];
  if(bathyMarker)bathyMarker.remove();
  bathyMap.setView(p,15);bathyMap.invalidateSize();
- const base=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri World Imagery'}).addTo(bathyMap);bathyLayers.push(base);
- const em=L.tileLayer.wms(BATHY_EMOD,{layers:'emodnet:mean_multicolour',format:'image/png',transparent:true,version:'1.1.1',maxZoom:19,attribution:'EMODnet Bathymetry'}).addTo(bathyMap);bathyLayers.push(em);
- const overlays={'EMODnet - maille regionale ~115 m':em};
+ bathyBase=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,zIndex:0,attribution:'Esri World Imagery'}).addTo(bathyMap);bathyLayers.push(bathyBase);
+ const overlays={}, errors=new Set();
  const candidates=BATHY_SOURCES.filter(s=>{const [w,so,e,n]=s[3];return p[1]>=w&&p[1]<=e&&p[0]>=so&&p[0]<=n;});
- let errors=new Set();
- function status(){if(epoch!==bathyEpoch)return;setText('bathyStatus','Couches candidates : '+(candidates.length?candidates.map(bathyLabel).join(' ; '):'aucune couche SHOM locale preselectionnee')+'. Fond de secours EMODnet. '+(errors.size?'Erreur de chargement sur : '+[...errors].join(', ')+'. ':'')+'La couverture exacte au marqueur n’est pas confirmee ; une tuile transparente peut laisser apparaitre le fond moins detaille.');}
- em.on('tileerror',()=>{errors.add('EMODnet');status();});
- candidates.forEach((s,i)=>{const l=L.tileLayer.wms(BATHY_SHOM,{layers:s[1],format:'image/png',transparent:true,version:'1.1.1',maxZoom:19,zIndex:10+i,attribution:'Shom - '+s[0]}).addTo(bathyMap);l.on('tileerror',()=>{errors.add(s[0]);status();});overlays[bathyLabel(s)]=l;bathyLayers.push(l);});
+ function status(){if(epoch!==bathyEpoch)return;setText('bathyStatus','Relief candidat : '+(candidates.length?candidates.map(bathyLabel).join(' ; '):'EMODnet seul')+'. '+(errors.size?'Erreurs de tuiles : '+[...errors].join(', ')+'. ':'')+'Une image reçue ne garantit pas la couverture exacte. Activez les couches thématiques dans le menu de la carte.');}
+ function track(l,label,active,relief=false){overlays[label]=l;bathyLayers.push(l);if(relief)bathyRelief.push(l);l.on('tileerror',()=>{errors.add(label);status();});if(active)l.addTo(bathyMap);return l;}
+ function wms(url,layer,label,z,active,relief=false,attribution=label,opacity=1){return track(L.tileLayer.wms(url,{layers:layer,format:'image/png',transparent:true,version:'1.1.1',maxZoom:19,zIndex:z,attribution,opacity}),label,active,relief);}
+ wms(BATHY_EMOD,'emodnet:mean_multicolour','EMODnet - maille ~115 m',1,true,true,'EMODnet Bathymetry');
+ candidates.forEach((s,i)=>wms(BATHY_SHOM,s[1],bathyLabel(s),10+i,true,true,'Shom - '+s[0]));
+ wms(SHOM_VECTOR,'NDF_BDD_WLD_WGS84G_WMS','Nature des fonds Shom 1:50 000',50,false,false,'Shom, 2025. Natures de fond au 1/50 000',0.55);
+ wms(BATHY_EMOD,'emodnet:contours','Courbes EMODnet (50 m et plus)',60,true,false,'EMODnet Bathymetry');
+ wms(SHOM_VECTOR,'EPAVES_BDD_WLD_WGS84G_WMS','Épaves et obstructions Shom',70,true,false,'Shom — Épaves et obstructions, CC BY-SA 4.0');
+ track(L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',{maxNativeZoom:18,maxZoom:19,zIndex:80,attribution:'OpenSeaMap © OpenStreetMap contributors'}),'Roches et balisage OpenSeaMap',true);
+ wms(AMP_URL,AMP_TYPE,'Aires marines protégées — OFB',90,true,false,'OFB — Licence Ouverte Etalab',0.65);
+ overlays['Isobathes Litto3D importées (2–20 m)']=isoGroup;isoGroup.addTo(bathyMap);
  bathyControl=L.control.layers({},overlays,{collapsed:true}).addTo(bathyMap);
- bathyActive=bathyLayers.slice(1);
- // A dedicated pane above the neutral background, below marker and tooltip panes.
- if(!bathyMap.getPane('rasterMarinePane')){bathyMap.createPane('rasterMarinePane');bathyMap.getPane('rasterMarinePane').style.zIndex=250;}
- rasterLayer=L.tileLayer.wms(RASTER_MARINE_URL,{layers:RASTER_MARINE_LAYER,styles:'',format:'image/png',transparent:false,version:'1.1.1',maxZoom:19,pane:'rasterMarinePane',attribution:'© SHOM — RasterMarine'});
- bathyMarker=L.marker(p).addTo(bathyMap).bindTooltip('Spot selectionne');
- status();
- $('bathyOpacity').value='100';
- $('bathyOpacity').disabled=false;
- applyMarineMapMode();
+ savedRelief=[...bathyRelief];
+ bathyMarker=L.marker(p).addTo(bathyMap).bindTooltip('Spot sélectionné');
+ $('marineMapMode').value='bathy';$('bathyOpacity').value='100';$('bathyOpacity').disabled=false;
+ status();sampleLocalDepth({lat:p[0],lng:p[1]});
  requestAnimationFrame(()=>{if(epoch===bathyEpoch)bathyMap.invalidateSize();});
 }
-$('bathyOpacity').addEventListener('input',e=>{bathyLayers.slice(1).forEach(l=>l.setOpacity(Number(e.target.value)/100));});
+$('bathyOpacity').addEventListener('input',e=>{bathyRelief.forEach(l=>l.setOpacity(Number(e.target.value)/100));});
 map.on('click',renderBathy);
+// V2.4 - Isobathes issues des grilles ASC Litto3D importees localement.
+const ISO_LEVELS=[2,5,10,15,20];
+const ISO_COLORS=['#facc15','#4ade80','#22d3ee','#60a5fa','#c084fc'];
+let isoTiles=[],isoGroup=L.layerGroup(),isoJob=0;
+function parseLittoASC(text){
+ const lines=text.trim().split(/\r?\n/), h={}; let i=0;
+ for(;i<lines.length;i++){const m=lines[i].trim().match(/^(ncols|nrows|xllcorner|yllcorner|xllcenter|yllcenter|cellsize|nodata_value)\s+([^\s]+)$/i);if(!m)break;h[m[1].toLowerCase()]=Number(m[2]);}
+ const {ncols:n,nrows:r,cellsize:s}=h;
+ const x=h.xllcenter??(h.xllcorner+s/2),y=h.yllcenter??(h.yllcorner+s/2);
+ if(!Number.isInteger(n)||!Number.isInteger(r)||n<2||r<2||n*r>4000000||![x,y,s].every(Number.isFinite)||s<=0||x<0||x>1300000||y<6000000||y>7300000)throw Error('Grille ASC Lambert-93 invalide ou trop grande (4 millions de cellules maximum).');
+ const a=new Float64Array(n*r);let k=0;
+ for(;i<lines.length;i++){for(const token of lines[i].trim().split(/\s+/)){if(!token)continue;if(k>=a.length)throw Error('Trop de valeurs');const v=Number(token);a[k++]=!Number.isFinite(v)||v===(h.nodata_value??-9999)?NaN:v;}}
+ if(k!==a.length)throw Error('Grille incomplète');return {n,r,s,x,y,a};
+}
+function isoSegments(g,level){
+ const out=[];const {n,r,s,x,y,a}=g;
+ for(let j=0;j<r-1;j++)for(let i=0;i<n-1;i++){
+ const v=[a[j*n+i],a[j*n+i+1],a[(j+1)*n+i+1],a[(j+1)*n+i]];
+ if(!v.every(Number.isFinite))continue;
+ const xx=x+i*s, yy=y+(r-1-j)*s, p=[[xx,yy],[xx+s,yy],[xx+s,yy-s],[xx,yy-s]], hits=[];
+ for(let e=0;e<4;e++){const f=(e+1)%4;if((v[e]>=level)===(v[f]>=level))continue;const t=(level-v[e])/(v[f]-v[e]);hits.push({e,p:[p[e][0]+t*(p[f][0]-p[e][0]),p[e][1]+t*(p[f][1]-p[e][1])]});}
+ if(hits.length===2)out.push([hits[0].p,hits[1].p]);
+ if(hits.length===4){const same=(v.reduce((a,b)=>a+b,0)/4>=level)===(v[0]>=level);const pairs=same?[[0,1],[2,3]]:[[0,3],[1,2]];pairs.forEach(([a,b])=>out.push([hits[a].p,hits[b].p]));}
+ }return out;
+}
+function redrawIso(){
+ isoGroup.clearLayers();if(!bathyMap||!isoTiles.length)return;
+ if(typeof proj4==='undefined'){setText('isoStatus','Projection indisponible : rechargez la page.');return;}
+ proj4.defs('EPSG:2154','+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +units=m +no_defs');
+ const offset=Number($('isoDatum').value);if(!Number.isFinite(offset)||$('isoDatum').value.trim()===''){setText('isoStatus','Indiquez la cote du zéro de référence dans le référentiel vertical du fichier.');return;}
+ let count=0;const bounds=L.latLngBounds([]);
+ for(const g of isoTiles){for(let k=0;k<ISO_LEVELS.length;k++){
+ const seg=isoSegments(g,offset-ISO_LEVELS[k]);if(!seg.length)continue;
+ const lines=seg.map(pair=>pair.map(p=>{const [lon,lat]=proj4('EPSG:2154','EPSG:4326',p);bounds.extend([lat,lon]);return [lat,lon];}));
+ L.polyline(lines,{color:ISO_COLORS[k],weight:2,opacity:.95,pane:'isoPane',smoothFactor:0}).bindTooltip(ISO_LEVELS[k]+' m — Litto3D importé').addTo(isoGroup);count+=seg.length;
+ const longest=lines.reduce((a,b)=>b[0][0]!==b[1][0]||b[0][1]!==b[1][1]?a||b:a,null);if(longest){const p=longest[0];L.marker(p,{interactive:false,pane:'isoPane',icon:L.divIcon({className:'iso-label',html:ISO_LEVELS[k]+' m',iconSize:[40,18]})}).addTo(isoGroup);}
+ }}
+ $('isoZoom').disabled=!bounds.isValid();isoBounds=bounds;setText('isoStatus',count?isoTiles.length+' dalle(s) importée(s) — '+count+' segments calculés. Courbes selon le zéro renseigné.':'Aucune intersection avec les profondeurs demandées dans ces dalles.');
+}
+let isoBounds=null;
+$('isoFiles').addEventListener('change',async e=>{const job=++isoJob;const files=[...e.target.files];isoTiles=[];isoGroup.clearLayers();$('isoZoom').disabled=true;setText('isoStatus','Lecture des grilles…');try{if(files.length>4)throw Error('Maximum 4 dalles à la fois.');const tiles=[];for(const f of files){if(f.size>80000000)throw Error('Fichier trop volumineux');tiles.push(parseLittoASC(await f.text()));}if(job!==isoJob)return;isoTiles=tiles;redrawIso();}catch(err){if(job===isoJob)setText('isoStatus',err.message);}});
+$('isoDatum').addEventListener('change',redrawIso);
+$('isoZoom').addEventListener('click',()=>{if(isoBounds?.isValid())bathyMap.fitBounds(isoBounds,{maxZoom:17});});
+
+
+
+// V2.5 — Fiches biologiques locales, sans prédiction de présence.
+const SPECIES_PROFILES = [["Bar commun", "Corps argenté allongé, deux dorsales distinctes.", "Roches, plages, estuaires et eaux côtières.", "Poissons, crustacés, céphalopodes.", "Juvéniles souvent en groupes ; adultes parfois solitaires.", "https://doris.ffessm.fr/Especes/Dicentrarchus-labrax-Bar-commun-loup-407"], ["Bar moucheté", "Flancs portant de nombreuses taches sombres.", "Eaux côtières, estuaires et fonds variés.", "Petits poissons et crustacés.", "Poisson mobile, parfois en groupes."], ["Dorade royale", "Bande dorée entre les yeux et tache sombre sur l’opercule.", "Herbiers, sable, lagunes et petits fonds.", "Mollusques et crustacés notamment.", "Solitaire ou en petits groupes ; les adultes fréquentent aussi des eaux profondes.", "https://doris.ffessm.fr/Especes/Sparus-aurata-Dorade-daurade-royale-465"], ["Sar commun", "Corps argenté, bandes verticales et marque sombre près de la queue.", "Roches, fonds mixtes et herbiers.", "Invertébrés benthiques et algues.", "Poisson côtier, parfois grégaire."], ["Sar à tête noire", "Deux bandes sombres caractéristiques, près de la tête et de la queue.", "Roches et herbiers littoraux.", "Petits invertébrés et algues.", "Souvent en groupes."], ["Dorade grise", "Corps ovale gris argenté, coloration variable.", "Fonds rocheux, sableux et herbiers.", "Invertébrés et algues.", "Peut former des bancs."], ["Vieille", "Corps robuste, lèvres épaisses, coloration très variable.", "Roches, laminaires et fonds structurés.", "Crustacés, mollusques et autres invertébrés.", "Poisson associé au fond."], ["Lieu jaune", "Corps allongé, mâchoire inférieure saillante, ligne latérale courbée.", "Roches, épaves et eaux au-dessus du fond.", "Poissons et crustacés.", "Prédateur mobile des eaux tempérées à fraîches."], ["Mulet lippu", "Corps fuselé argenté et lèvre supérieure épaisse.", "Ports, estuaires, lagunes et littoral.", "Biofilm, détritus et petits organismes.", "Fréquemment en bancs."], ["Maigre", "Grand corps argenté allongé, bouche large.", "Eaux côtières, estuaires et fonds meubles.", "Poissons et crustacés.", "Espèce mobile à déplacements saisonniers."], ["Dentice commun", "Corps robuste, fortes canines, reflets bleutés possibles.", "Roches, fonds mixtes et bordures d’herbiers.", "Poissons et céphalopodes.", "Prédateur actif."], ["Sériole", "Corps fuselé, bande sombre traversant l’œil.", "Pleine eau, hauts-fonds et eaux côtières.", "Poissons, crustacés et céphalopodes.", "Mobile, parfois en bancs.", "https://doris.ffessm.fr/Especes/Seriola-dumerili-Seriole-376"], ["Bonite", "Corps fuselé avec bandes obliques sombres sur le dos.", "Pleine eau côtière et hauturière.", "Petits poissons et céphalopodes.", "Prédateur grégaire et migrateur."], ["Rouget-barbet de roche", "Deux barbillons sous le menton, coloration rougeâtre.", "Sable, gravier et fonds mixtes proches des roches.", "Petits invertébrés du sédiment.", "Explore le fond avec ses barbillons."], ["Turbot", "Poisson plat presque rond, yeux sur le côté gauche, tubercules osseux.", "Fonds sableux et graveleux.", "Poissons et crustacés.", "Vit près du fond, peut s’enfouir."], ["Sole commune", "Poisson plat ovale, yeux sur le côté droit.", "Sable et vase.", "Vers, mollusques et crustacés.", "Souvent plus active la nuit ; enfouissement possible."], ["Seiche", "Manteau ovale bordé de nageoires, pupille en W.", "Sable, herbiers et fonds mixtes.", "Crustacés et poissons.", "Camouflage et déplacements saisonniers."], ["Poulpe commun", "Huit bras à ventouses, absence de nageoires.", "Roches, cavités et fonds mixtes.", "Crustacés et mollusques.", "Utilise des abris et change de coloration."], ["Calmar commun", "Manteau allongé, nageoires terminales et dix appendices.", "Pleine eau du plateau continental.", "Poissons et crustacés.", "Mobile, souvent grégaire."], ["Homard européen", "Grandes pinces asymétriques, coloration souvent bleu sombre.", "Roches, cavités et fonds structurés.", "Invertébrés et autres ressources animales.", "Activité souvent nocturne."], ["Araignée de mer", "Carapace épineuse, longues pattes.", "Fonds rocheux, sableux et mixtes.", "Algues et invertébrés.", "Déplacements saisonniers possibles."], ["Tourteau", "Carapace large brunâtre, bord festonné et extrémités des pinces noires.", "Fonds rocheux et meubles de l’Atlantique et de la Manche.", "Mollusques et autres invertébrés.", "Présence méditerranéenne récente non établie selon DORIS.", "https://doris.ffessm.fr/Especes/Cancer-pagurus-Tourteau-116"]];
+function openSpeciesProfile(index){
+ const item=SPECIES_CATALOG[index], profile=SPECIES_PROFILES[index]; if(!item||!profile)return;
+ const box=$('speciesProfileBody'); box.replaceChildren();
+ const title=document.createElement('h2');title.textContent=profile[0]+' — '+item[1];box.append(title);
+ speciesPhoto(item[1],box);
+ const result=speciesResults.find(r=>r.item[1]===item[1]&&!r.error);
+ const month=Number(daySelector.value.slice(5,7));
+ const fields=[['Identification',profile[1]],['Habitat général',profile[2]],['Alimentation',profile[3]],['Comportement',profile[4]],['Observations locales',result?result.total+' enregistrements sur la période ; '+(result.months[month-1]??0)+' pour le mois sélectionné.':'Données locales indisponibles ou recherche en cours.']];
+ for(const [label,value] of fields){const h=document.createElement('h3');h.textContent=label;const p=document.createElement('p');p.textContent=value;box.append(h,p);}
+ if(result){const h=document.createElement('h3');h.textContent='Calendrier des observations locales';box.append(h);const grid=document.createElement('div');grid.className='species-months';result.months.forEach((n,i)=>{const a=document.createElement('div');a.textContent=new Intl.DateTimeFormat('fr-FR',{month:'short',timeZone:'UTC'}).format(new Date(Date.UTC(2020,i,1)))+' : '+n;if(i===month-1)a.className='species-current';grid.append(a);});box.append(grid);}
+ const links=[['DORIS — identification et photos',profile[5]||'https://doris.ffessm.fr/'],['WoRMS — recherche taxonomique','https://www.marinespecies.org/aphia.php?p=taxlist&tName='+encodeURIComponent(item[1])]];
+ for(const [label,url] of links){const p=document.createElement('p');const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=label;p.append(a);box.append(p);}
+ const note=document.createElement('p');note.className='notice';note.textContent='Fiche générale indicative ; habitat et présence locale non garantis. Les observations ne mesurent pas l’abondance. Vérifier la réglementation avant toute capture.';box.append(note);
+ $('speciesDialog').showModal();
+}
+function moonActivityComment(t){
+ const cycle=29.530588853, age=((t-Date.UTC(2000,0,6,18,14))/86400000%cycle+cycle)%cycle;
+ const phase=Math.round(age/cycle*8)%8;
+ const light=['Faible éclairage lunaire potentiel la nuit.','Éclairage nocturne croissant, encore faible.','Éclairage nocturne intermédiaire.','Éclairage nocturne potentiellement important et croissant.','Éclairage nocturne potentiellement maximal.','Éclairage nocturne encore important, décroissant.','Éclairage nocturne intermédiaire.','Éclairage nocturne faible et décroissant.'][phase];
+ const tide=phase===0||phase===4?'Période proche des vives-eaux : les courants de marée peuvent être renforcés.':phase===2||phase===6?'Période proche des mortes-eaux : l’amplitude des marées tend à diminuer.':'Phase de transition entre vives-eaux et mortes-eaux.';
+ return light+' '+tide+' La lumière et les courants peuvent modifier l’alimentation, les déplacements ou la reproduction de certaines espèces. Effet variable selon le lieu et l’espèce ; aucune prévision fiable de l’activité diurne ni de présence à partir de la lune seule.';
+}
+$('speciesClose').addEventListener('click',()=>$('speciesDialog').close());
+SPECIES_CATALOG.forEach((item,i)=>{const option=document.createElement('option');option.value=i;option.textContent=SPECIES_PROFILES[i][0];$('speciesProfileSelect').append(option);});
+$('speciesOpen').addEventListener('click',()=>openSpeciesProfile(Number($('speciesProfileSelect').value)));
+
+// V2.6 : protection marine, photos, position et rapport imprimable.
+const AMP_URL='https://wxs.ofb.fr/geoserver/gestion/ows';
+const AMP_TYPE='gestion:ges_omon_amp_ofb_pol_3857_vue';
+let ampRun=0,ampAbort=null,gpsMarker=null;
+function ampContainsRing(r,x,y){let inside=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [a,b]=r[i],[c,d]=r[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)inside=!inside;}return inside;}
+function ampContains(g,x,y){if(!g)return false;const polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];return polys.some(p=>p.length&&ampContainsRing(p[0],x,y)&&!p.slice(1).some(r=>ampContainsRing(r,x,y)));}
+function officialLink(label,url){const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener';return a;}
+function regulationLinks(){const b=$('regLinks');b.replaceChildren();const links=[['Règles nationales, quotas et tailles — Service public','https://www.service-public.gouv.fr/particuliers/vosdroits/F2118'],['Méditerranée — pêche sous-marine et sites autorisés','https://www.dirm.mediterranee.developpement-durable.gouv.fr/la-reglementation-et-les-sites-autorises-sur-tout-a98.html'],['Méditerranée — tailles minimales','https://www.dirm.mediterranee.developpement-durable.gouv.fr/reglementation-et-tailles-minimales-de-capture-des-a249.html'],['Nord Atlantique / Manche Ouest — DIRM','https://www.dirm.nord-atlantique-manche-ouest.developpement-durable.gouv.fr/'],['Sud Atlantique — DIRM','https://www.dirm.sud-atlantique.developpement-durable.gouv.fr/'],['Manche Est / Mer du Nord — DIRM','https://www.dirm.memn.developpement-durable.gouv.fr/'],['Carte officielle des limites maritimes et protections','https://limitesmaritimes.gouv.fr/thematiques/protection-de-lenvironnement']];if(selectedSpot?.lon>2&&selectedSpot.lat<44.8)links.splice(1,0,['Parc national des Calanques — déclaration et autorisation','https://www.dirm.mediterranee.developpement-durable.gouv.fr/modalites-d-exercice-de-la-peche-de-loisir-dans-le-a3163.html']);for(const [label,url] of links){const p=document.createElement('p');p.append(officialLink(label,url));b.append(p);}}
+async function loadProtectedAreas(){if(!selectedSpot)return;const id=++ampRun;if(ampAbort)ampAbort.abort();ampAbort=new AbortController();const signal=ampAbort.signal;const {lat,lon}=selectedSpot;const out=$('ampResults');out.replaceChildren();regulationLinks();setText('ampStatus','Interrogation des périmètres OFB…');const p=L.CRS.EPSG3857.project(L.latLng(lat,lon));const q=new URLSearchParams({service:'WFS',version:'1.0.0',request:'GetFeature',typeName:AMP_TYPE,outputFormat:'application/json',srsName:'EPSG:4326',bbox:[p.x-15000,p.y-15000,p.x+15000,p.y+15000,'EPSG:3857'].join(','),maxFeatures:'200'});try{const r=await fetch(AMP_URL+'?'+q,{signal});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(id!==ampRun)return;if(!Array.isArray(data.features))throw Error('Réponse non exploitable');const hits=data.features.filter(f=>ampContains(f.geometry,lon,lat));setText('ampStatus',hits.length?hits.length+' périmètre(s) OFB contenant le spot. Réglementation à vérifier.':'Aucun périmètre contenant le spot dans les résultats reçus. Cela ne signifie pas que la pêche est autorisée.');if(data.features.length>=200)out.append(document.createTextNode('Résultats plafonnés : couverture potentiellement incomplète. '));for(const f of hits){const props=f.properties||{};const keys=Object.keys(props);const name=keys.find(k=>/^(nom|name|nom_amp|nom_site|nom_1)$/i.test(k))||keys.find(k=>/nom|name/i.test(k));const type=keys.find(k=>/^(type|categorie|type_amp|statut)$/i.test(k));const el=document.createElement('p');el.textContent=(props[name]||'Périmètre OFB')+(props[type]?' — '+props[type]:'');out.append(el);} }catch(e){if(id!==ampRun||signal.aborted)return;setText('ampStatus','Interrogation OFB indisponible : '+e.message+'. Consultez la carte officielle et les arrêtés locaux.');}}
+map.on('click',loadProtectedAreas);
+$('ampRetry').addEventListener('click',loadProtectedAreas);
+$('gpsButton').addEventListener('click',()=>{if(!navigator.geolocation){setText('gpsStatus','Géolocalisation indisponible.');return;}setText('gpsStatus','Demande de position…');navigator.geolocation.getCurrentPosition(pos=>{const p=[pos.coords.latitude,pos.coords.longitude];if(gpsMarker)gpsMarker.remove();gpsMarker=L.layerGroup([L.circle(p,{radius:pos.coords.accuracy,color:'#38bdf8',fillOpacity:.12}),L.circleMarker(p,{radius:7,color:'#fff',fillColor:'#0284c7',fillOpacity:1}).bindTooltip('Ma position (pas le spot)')]).addTo(map);map.setView(p,15);setText('gpsStatus','Position trouvée, précision indicative ± '+Math.round(pos.coords.accuracy)+' m. Cliquez en mer pour choisir le spot.');},err=>setText('gpsStatus','Position indisponible : '+err.message),{enableHighAccuracy:true,timeout:15000,maximumAge:30000});});
+function plainMeta(v){const d=new DOMParser().parseFromString(v||'','text/html');return d.body.textContent.trim();}
+async function speciesPhoto(name,box){const fig=document.createElement('figure');fig.className='species-photo';fig.textContent='Recherche d’une photographie sous licence libre…';box.append(fig);try{const params=new URLSearchParams({action:'query',format:'json',origin:'*',generator:'categorymembers',gcmtitle:'Category:'+name,gcmtype:'file',gcmlimit:'40',prop:'imageinfo',iiprop:'url|extmetadata|mime',iiurlwidth:'640'});const r=await fetch('https://commons.wikimedia.org/w/api.php?'+params);if(!r.ok)throw Error();const data=await r.json();const entries=Object.values(data.query?.pages||{}).filter(p=>{const i=p.imageinfo?.[0],m=i?.extmetadata||{};return i&&i.mime==='image/jpeg'&&i.thumburl&&m.Artist?.value&&/^(CC BY(?:-SA)? [1-4]\.[0-9]|CC0|Public domain)/i.test(m.LicenseShortName?.value||'')&&!/illustration|drawing|map|distribution|skeleton|fossil|stamp|museum|plate/i.test(p.title);});if(!entries.length)throw Error();const p=entries.find(x=>x.title.toLowerCase().includes(name.toLowerCase()))||entries[0];const i=p.imageinfo[0],m=i.extmetadata;const img=document.createElement('img');img.src=i.thumburl;img.alt='Image indicative de '+name;img.loading='lazy';const cap=document.createElement('figcaption');cap.append(document.createTextNode(plainMeta(m.Artist.value)+' — '+plainMeta(m.LicenseShortName.value)+' · '),officialLink('Fichier et licence',i.descriptionurl));if(m.LicenseUrl?.value&&/^https?:\/\//i.test(m.LicenseUrl.value))cap.append(document.createTextNode(' · '),officialLink('Licence',m.LicenseUrl.value));const note=document.createElement('small');note.textContent='Image issue de la catégorie taxonomique Commons ; identification à confirmer.';fig.replaceChildren(img,cap,note);img.onerror=()=>{img.remove();note.textContent='Image indisponible ; consultez le fichier source.';};}catch{fig.replaceChildren(document.createTextNode('Photographie libre non récupérée. '),officialLink('Voir les images sur Wikimedia Commons','https://commons.wikimedia.org/wiki/Category:'+encodeURIComponent(name)));}}
+$('exportReport').addEventListener('click',()=>{if(!selectedSpot)return;setText('printInfo','Spot : '+selectedSpot.lat.toFixed(6)+', '+selectedSpot.lon.toFixed(6)+' | Date : '+daySelector.value+' | Rapport généré : '+new Date().toLocaleString('fr-FR')+' | Données affichées au moment de l’export ; vérification réglementaire indispensable.');window.print();});
 
 </script>
 
