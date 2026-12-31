@@ -328,6 +328,7 @@ html {
 
 }
 
+.wind-day-button{background:#173c54;color:#bae6fd;border:1px solid #47738b;border-radius:6px;padding:8px;cursor:pointer}.wind-day-button[aria-pressed="true"]{background:#0e7490}
 </style>
 
 </head>
@@ -359,7 +360,9 @@ html {
 
     <div class="navigation">
 
-        <a href="#tideSection">🌊 Marées</a>
+        <a href="#visibilitySection">👁 Visibilité</a>
+<a href="#windMapSection">🧭 Vents</a>
+<a href="#tideSection">🌊 Marées</a>
 
         <a href="#marineSection">🌊 Mer</a>
 
@@ -382,6 +385,31 @@ html {
         <select id="daySelector"></select>
 
     </div>
+
+<h2 class="section-title" id="visibilitySection">👁 POTENTIEL DE VISIBILITÉ SOUS-MARINE</h2>
+<div class="panel">
+  <div class="value" id="visibilityScore">N/D</div>
+  <p id="visibilityTrend"></p><p id="visibilityComment" class="analysis"></p>
+  <p class="notice">Indice expérimental sur 100, ni mesure en mètres ni indicateur de sécurité. Même un score élevé ne garantit pas une bonne visibilité. Houle et courants locaux à vérifier indépendamment.</p>
+  <div class="grid" id="visibilityFactors"></div>
+  <h3>Évolution horaire — jour sélectionné</h3><div class="chart-container"><canvas id="visibilityDayChart"></canvas></div>
+  <h3>Historique et prévisions — 21 jours</h3><div class="chart-container"><canvas id="visibilityHistoryChart"></canvas></div>
+  <p class="notice">Gris : passé ; bleu : aujourd’hui et prévisions. Les premières journées peuvent rester sans score faute d’historique antérieur. Les pluies en mer ne représentent pas le ruissellement terrestre.</p>
+</div>
+<div class="panel" id="windMapSection">
+  <h2>Origine des vents — carte locale</h2>
+  <label for="spotOrientation">Ouverture du spot vers la mer (facultatif, mémorisé par spot)</label>
+  <select id="spotOrientation"><option value="">Inconnue — aucune hypothèse terre/mer</option><option value="0">Nord</option><option value="45">Nord-Est</option><option value="90">Est</option><option value="135">Sud-Est</option><option value="180">Sud</option><option value="225">Sud-Ouest</option><option value="270">Ouest</option><option value="315">Nord-Ouest</option></select>
+  <label for="windPeriod">Période avant maintenant</label><select id="windPeriod"><option value="24">24 h</option><option value="72">72 h</option><option value="168">7 jours</option><option value="336" selected>14 jours</option></select>
+  <button id="windAllDays" class="wind-day-button">Toute la période</button>
+  <div id="windLocalMap" style="height:320px;margin:12px 0;border-radius:8px"></div>
+  <p class="notice">Flèches vers le spot : provenance du vent. Longueur = fréquence, épaisseur = vitesse moyenne, couleur = ancienneté moyenne du secteur (cyan ≤24 h, bleu ≤72 h, violet ≤7 j, jaune au-delà). Vent calme &lt;1 km/h exclu. Vent de terre : risque de dérive vers le large.</p>
+  <p id="windMapSummary" class="analysis"></p>
+  <div class="chart-container"><canvas id="windRoseChart"></canvas></div>
+  <h3>Origine dominante par jour — cliquer sur une date</h3>
+  <div class="table-scroll"><table><thead><tr><th>Date</th><th>Provenance</th><th>Vers</th><th>Vent moyen</th><th>Type</th></tr></thead><tbody id="windDailyTable"></tbody></table></div>
+  <p class="notice">La classification terre/mer repose uniquement sur l’orientation manuelle, sans calcul du relief ou des obstacles. La direction dominante est le secteur le plus fréquent.</p>
+</div>
 
     <!-- MAREES -->
 
@@ -914,7 +942,7 @@ html {
 
 <footer>
 
-    PROJECT SPEAR V1.6 — WEATHER & MARINE INTELLIGENCE
+    PROJECT SPEAR V1.7 — UNDERWATER VISIBILITY INTELLIGENCE
 
 </footer>
 
@@ -1828,6 +1856,7 @@ map.on('click', async function(e) {
     $('combinedTable').innerHTML = '';
 
     show('report');
+    resetVisibility();
 
     setText('status', 'Spot sélectionné');
 
@@ -2825,6 +2854,8 @@ async function loadMarine(spot, id) {
 
     }
 
+    if (id === spotRequestId) { try { refreshVisibility(); } catch (error) { console.error('Visibilité', error); setText('visibilityComment', 'Erreur de calcul de visibilité.'); } }
+
 }
 
 
@@ -2951,6 +2982,8 @@ async function loadWeather(spot, id) {
         renderCombinedTable();
 
     }
+
+    if (id === spotRequestId) { try { refreshVisibility(); } catch (error) { console.error('Visibilité', error); setText('visibilityComment', 'Erreur de calcul de visibilité.'); } }
 
 }
 
@@ -5156,6 +5189,150 @@ function renderWeatherRecent() {
     setText('weatherAnalysis', analysis);
 
 }
+
+// V1.7 : indice experimental, aucun appel meteo supplementaire.
+const VIS_WEIGHTS = { swellPast:35, rain:25, wind:15, swellNow:10, chop:10, current:5 };
+const VIS_LABELS = { swellPast:'Houle historique', rain:'Pluies historiques', wind:'Vent historique', swellNow:'Houle à cette heure', chop:'Mer du vent', current:'Courants' };
+const VIS_CONFIG = { swellHalfLife:24, swellScale:12, rainScale:30, windScale:35, windHalfLife:48, chopScale:1.2, currentScale:1.5, minCoverage:0.8 };
+let visRows = [], windMap = null, windLayer = null, windSpotKey = '', windDay = '';
+const visClamp = x => Math.max(0, Math.min(1,x));
+function rainWeight(h) { return h<24?1:h<48?.9:h<72?.75:h<120?.5:h<168?.3:h<240?.15:.05; }
+function orientation() { const v=$('spotOrientation').value; return v===''?null:Number(v); }
+function windClass(dir, bearing=orientation()) {
+    if (!Number.isFinite(dir)||bearing===null) return 'Non classé';
+    const c=Math.cos((dir-bearing)*Math.PI/180);
+    return c>.5?'Mer':c<-.5?'Terre':'Latéral';
+}
+function visEnergy(m) { return Number.isFinite(m?.swell_wave_height)&&Number.isFinite(m?.swell_wave_period)?m.swell_wave_height**2*m.swell_wave_period:null; }
+function visWind(w,bearing) {
+    if (!Number.isFinite(w?.wind_speed_10m)) return null;
+    const intensity=visClamp(w.wind_speed_10m/VIS_CONFIG.windScale);
+    if (bearing===null) return intensity;
+    if (!Number.isFinite(w.wind_direction_10m)) return w.wind_speed_10m<1?0:null;
+    const exposure=(1+Math.cos((w.wind_direction_10m-bearing)*Math.PI/180))/2;
+    return intensity*(.5+.5*exposure);
+}
+function visMemory(t, lookup, fn, weight, count=336, total=false, minHours=24) {
+    let weighted=0, validWeight=0, expectedWeight=0, n=0, available=0;
+    for(let h=0;h<count;h++) {
+        const k=weight(h), row=lookup.get(t-h*HOUR); expectedWeight+=k;
+        if(row) available++;
+        const value=fn(row);
+        if(Number.isFinite(value)) { weighted+=value*k; validWeight+=k; n++; }
+    }
+    const coverage=validWeight/expectedWeight;
+    if(n<minHours||coverage<VIS_CONFIG.minCoverage) return {value:null,coverage,n,available};
+    return {value:total?weighted:weighted/validWeight,coverage,n,available};
+}
+function computeVisibility(marine,weather,bearing) {
+    const mm=new Map((marine?.rows||[]).map(r=>[r.timestamp,r]));
+    const ww=new Map((weather?.rows||[]).map(r=>[r.timestamp,r]));
+    const times=[...new Set([...mm.keys(),...ww.keys()])].sort((a,b)=>a-b);
+    return times.map(t=>{
+        const m=mm.get(t), energy=visEnergy(m);
+        const past=visMemory(t,mm,visEnergy,h=>2**(-h/VIS_CONFIG.swellHalfLife));
+        const rain=visMemory(t,ww,r=>r?.precipitation,rainWeight,336,true);
+        const wind=visMemory(t,ww,r=>visWind(r,bearing),h=>2**(-h/VIS_CONFIG.windHalfLife));
+        const penalties={swellPast:Number.isFinite(past.value)?visClamp(past.value/VIS_CONFIG.swellScale):null,
+            rain:Number.isFinite(rain.value)?visClamp(rain.value/VIS_CONFIG.rainScale):null,
+            wind:wind.value, swellNow:Number.isFinite(energy)?visClamp(energy/VIS_CONFIG.swellScale):null,
+            chop:Number.isFinite(m?.wind_wave_height)?visClamp(m.wind_wave_height/VIS_CONFIG.chopScale):null,
+            current:Number.isFinite(m?.current_knots)?visClamp(m.current_knots/VIS_CONFIG.currentScale):null};
+        const keys=Object.keys(VIS_WEIGHTS).filter(k=>Number.isFinite(penalties[k]));
+        const covered=keys.reduce((s,k)=>s+VIS_WEIGHTS[k],0);
+        // No score unless all three historical factors are present. Missing current factors never count as zero.
+        const score=covered>=90&&['swellPast','rain','wind'].every(k=>keys.includes(k))?100-100*keys.reduce((s,k)=>s+VIS_WEIGHTS[k]*penalties[k],0)/covered:null;
+        return {timestamp:t,date:m?.date||ww.get(t)?.date,time:m?.time||ww.get(t)?.time,score,penalties,covered,past,rain,wind};
+    });
+}
+function visCategory(s) { return !Number.isFinite(s)?'Données insuffisantes':s>=90?'Excellent':s>=75?'Très bon':s>=60?'Bon':s>=40?'Moyen':s>=20?'Faible':'Très faible'; }
+function visDaily(date) { const rows=visRows.filter(r=>r.date===date); const valid=rows.filter(r=>Number.isFinite(r.score)); return rows.length>=20&&valid.length>=rows.length*.8?avg(valid.map(r=>r.score)):null; }
+function refreshVisibility() {
+    if(!selectedSpot) return;
+    visRows=computeVisibility(marineData,weatherData,orientation());
+    renderVisibilityDay();
+    drawHistory('visibilityHistoryChart','Indice / 100',[dataset('Potentiel expérimental',historyDates().map(visDaily),'#38bdf8')]);
+    charts.visibilityHistoryChart.options.scales.y.max=100; charts.visibilityHistoryChart.update();
+    renderWindHistory();
+}
+function renderVisibilityDay() {
+    const date=daySelector.value, rows=visRows.filter(r=>r.date===date), score=visDaily(date), previous=visDaily(shiftDate(date,-1));
+    const delta=Number.isFinite(score)&&Number.isFinite(previous)?score-previous:null;
+    setText('visibilityScore',Number.isFinite(score)?Math.round(score)+'/100 — '+visCategory(score):'N/D — historique insuffisant');
+    setText('visibilityTrend',Number.isFinite(delta)?(delta>5?'↗ En amélioration':delta< -5?'↘ En dégradation':'→ Stable')+' ('+signed(delta,'pts',0)+')':'Tendance indisponible');
+    const valid=rows.filter(r=>Number.isFinite(r.score));
+    const contributions=Object.keys(VIS_WEIGHTS).map(k=>({k,p:avg(valid.map(r=>r.penalties[k]))}));
+    renderCards('visibilityFactors',contributions.map(({k,p})=>({label:VIS_LABELS[k]+' · '+VIS_WEIGHTS[k]+' %',value:Number.isFinite(p)?fmt(p*VIS_WEIGHTS[k],'pts',1):'N/D',sub:'Pénalité brute sur '+VIS_WEIGHTS[k]+' points'})));
+    const ranked=contributions.filter(x=>Number.isFinite(x.p)).sort((a,b)=>b.p*VIS_WEIGHTS[b.k]-a.p*VIS_WEIGHTS[a.k]);
+    setText('visibilityComment',Number.isFinite(score)?'Facteurs pénalisants principaux : '+ranked.slice(0,2).map(x=>VIS_LABELS[x.k]+' ('+fmt(x.p*VIS_WEIGHTS[x.k],'pts',1)+')').join(', ')+'. Couverture des facteurs : '+fmt(avg(valid.map(r=>r.covered)),'%',0)+'. '+(orientation()===null?'Orientation inconnue : vent évalué sans distinction terre/mer.':'Orientation manuelle prise en compte.')+' Confiance limitée : indice non calibré.':'Pas assez de données pour produire un indice fiable au regard des règles de couverture. Les premiers jours historiques peuvent manquer de recul.');
+    drawHourly('visibilityDayChart','Indice / 100',[dataset('Potentiel expérimental',rows.map(r=>({x:timeToMinutes(r.time),y:r.score})),'#38bdf8')]);
+    charts.visibilityDayChart.options.scales.y.max=100; charts.visibilityDayChart.update();
+}
+function windDestination(lat,lon,bearing,meters) {
+    const r=Math.PI/180,d=meters/6371000,b=bearing*r,p=lat*r,l=lon*r;
+    const q=Math.asin(Math.sin(p)*Math.cos(d)+Math.cos(p)*Math.sin(d)*Math.cos(b));
+    return [q/r,(l+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(p),Math.cos(d)-Math.sin(p)*Math.sin(q)))/r];
+}
+function windBins(rows) {
+    const bins=Array.from({length:8},(_,i)=>({dir:i*45,rows:[]}));
+    rows.forEach(r=>{if(Number.isFinite(r.wind_direction_10m)&&Number.isFinite(r.wind_speed_10m)&&r.wind_speed_10m>=1) bins[Math.round(((r.wind_direction_10m%360+360)%360)/45)%8].rows.push(r);});
+    return bins;
+}
+function windPeriodRows() {
+    const now=Date.now(), hours=Number($('windPeriod').value);
+    return (weatherData?.rows||[]).filter(r=>r.timestamp<=now&&r.timestamp>now-hours*HOUR&&(!windDay||r.date===windDay));
+}
+function initWindMap() {
+    if(!windMap) {
+        windMap=L.map('windLocalMap',{maxZoom:19});
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri World Imagery'}).addTo(windMap);
+        L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',{maxNativeZoom:18,maxZoom:19,attribution:'OpenSeaMap'}).addTo(windMap);
+        windLayer=L.layerGroup().addTo(windMap);
+    }
+    const key=selectedSpot.lat.toFixed(5)+','+selectedSpot.lon.toFixed(5);
+    if(key!==windSpotKey) {windSpotKey=key;windMap.setView([selectedSpot.lat,selectedSpot.lon],13);}
+    windMap.invalidateSize(); windLayer.clearLayers();
+    L.marker([selectedSpot.lat,selectedSpot.lon]).addTo(windLayer).bindTooltip('Spot');
+}
+function renderWindHistory() {
+    if(!selectedSpot) return;
+    initWindMap();
+    const rows=windPeriodRows(), bins=windBins(rows), n=bins.reduce((s,b)=>s+b.rows.length,0), now=Date.now();
+    bins.forEach(b=>{
+        if(!b.rows.length) return;
+        const speed=avg(values(b.rows,'wind_speed_10m')), frequency=b.rows.length/n;
+        const age=avg(b.rows.map(r=>(now-r.timestamp)/HOUR));
+        const color=age<=24?'#22d3ee':age<=72?'#60a5fa':age<=168?'#a78bfa':'#fbbf24';
+        const lat=selectedSpot.lat, lon=selectedSpot.lon, length=500+frequency*3200;
+        const start=windDestination(lat,lon,b.dir,length), tip=windDestination(lat,lon,b.dir,130);
+        const left=windDestination(tip[0],tip[1],b.dir-30,180), right=windDestination(tip[0],tip[1],b.dir+30,180);
+        const style={color,weight:Math.min(10,2+speed/6),opacity:.95};
+        const line=L.polyline([start,tip],style).addTo(windLayer);
+        L.polyline([left,tip,right],style).addTo(windLayer);
+        line.bindTooltip(compass(b.dir)+' · '+fmt(frequency*100,'%',0)+' · '+fmt(speed,'km/h',0));
+    });
+    makeChart('windRoseChart',{type:'radar',data:{labels:['N','NE','E','SE','S','SO','O','NO'],datasets:[{label:'Fréquence des vents non calmes (%)',data:bins.map(b=>n?100*b.rows.length/n:null),borderColor:'#38bdf8',backgroundColor:'rgba(56,189,248,.25)',pointBackgroundColor:'#38bdf8'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#fff'}}},scales:{r:{beginAtZero:true,pointLabels:{color:'#fff'},ticks:{color:'#a4c7da',backdropColor:'transparent'},grid:{color:'#416078'},angleLines:{color:'#416078'}}}}});
+    const classes={Mer:0,Terre:0,'Latéral':0};
+    rows.forEach(r=>{if(Number.isFinite(r.wind_speed_10m)&&r.wind_speed_10m>=1&&Number.isFinite(r.wind_direction_10m)){const c=windClass(r.wind_direction_10m);if(c in classes)classes[c]++;}});
+    setText('windMapSummary',n? n+' heures de vent non calme exploitables / '+rows.length+' heures disponibles. '+(orientation()===null?'Orientation non renseignée.':Object.entries(classes).map(([k,v])=>k+' : '+fmt(100*v/n,'%',0)).join(' · ')):'Aucune donnée de vent directionnel exploitable.');
+    const tbody=$('windDailyTable'); tbody.replaceChildren();
+    const all=(weatherData?.rows||[]).filter(r=>r.timestamp<=now&&r.timestamp>now-Number($('windPeriod').value)*HOUR);
+    [...new Set(all.map(r=>r.date))].sort().reverse().forEach(date=>{
+        const group=all.filter(r=>r.date===date), bins=windBins(group).sort((a,b)=>b.rows.length-a.rows.length), dominant=bins[0].rows.length?bins[0].dir:null;
+        const tr=tbody.insertRow(); const button=document.createElement('button');button.textContent=date.slice(8)+'/'+date.slice(5,7);button.className='wind-day-button';button.setAttribute('aria-pressed',String(windDay===date));button.onclick=()=>{windDay=windDay===date?'':date;renderWindHistory();};tr.insertCell().append(button);
+        [compass(dominant),Number.isFinite(dominant)?['↓','↙','←','↖','↑','↗','→','↘'][dominant/45]:'N/D',fmt(avg(values(group,'wind_speed_10m')),'km/h',0),windClass(dominant)].forEach(v=>tr.insertCell().textContent=v);
+    });
+}
+function orientationKey(){return 'spear_orientation_'+selectedSpot.lat.toFixed(4)+'_'+selectedSpot.lon.toFixed(4);}
+function resetVisibility(){
+    visRows=[]; windDay=''; $('windPeriod').value='336'; $('spotOrientation').value='';
+    try{$('spotOrientation').value=localStorage.getItem(orientationKey())||'';}catch{}
+    refreshVisibility();
+}
+$('spotOrientation').addEventListener('change',()=>{if(!selectedSpot)return;try{localStorage.setItem(orientationKey(),$('spotOrientation').value);}catch{} refreshVisibility();});
+$('windPeriod').addEventListener('change',()=>{windDay='';renderWindHistory();});
+$('windAllDays').addEventListener('click',()=>{windDay='';renderWindHistory();});
+daySelector.addEventListener('change',renderVisibilityDay);
 
 </script>
 
