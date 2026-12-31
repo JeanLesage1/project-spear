@@ -361,6 +361,7 @@ html {
     <div class="navigation">
 
         <a href="#windowSummarySection">Synthèse</a>
+        <a href="#bathySection">Bathymétrie</a>
         <a href="#speciesSection">Espèces</a>
         <a href="#visibilitySection">👁 Visibilité</a>
 <a href="#windMapSection">🧭 Vents</a>
@@ -390,8 +391,10 @@ html {
 
 <h2 class="section-title" id="windowSummarySection">SYNTHÈSE DES CRÉNEAUX PRÉFÉRENTIELS</h2>
 <div class="panel"><div id="windowSummary" class="analysis">En attente des marées et de la météo.</div><p class="notice">Conditions modélisées pendant les créneaux de marée, non une recommandation de mise à l’eau. Les moyennes ne remplacent pas les maxima ni les conditions locales.</p></div>
+<h2 class="section-title" id="bathySection">RELIEF SOUS-MARIN — LITTO3D</h2>
+<div class="panel"><h2>Carte bathymétrique locale</h2><div id="bathyMap" style="height:420px; width:100%; background:#102b40; border-radius:8px"></div><label for="bathyOpacity">Opacité des couches bathymétriques</label> <input id="bathyOpacity" type="range" min="0" max="100" value="100" style="width:100%"><p id="bathyStatus" class="notice"></p><p class="notice">Priorité visuelle à Litto3D, puis aux MNT côtiers et régionaux du Shom, puis EMODnet. Le menu de couches permet d’isoler chaque source. Les couleurs et références verticales peuvent différer selon les produits. Aucun calcul de profondeur au clic : le WMS raster Shom ne fournit pas cette interrogation. Ne pas utiliser pour la navigation. <a href="https://data.shom.fr/" target="_blank" rel="noopener">Catalogue Shom</a> · <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet</a></p></div>
 <h2 class="section-title" id="speciesSection">🐟 ESPÈCES POTENTIELLEMENT PRÉSENTES</h2>
-<div class="panel"><h2>Présences historiques locales — GBIF</h2><p class="notice">Sélection de 21 espèces marines, à environ 20 km du spot, sur les 20 années civiles incluant l’année actuelle. Le mois de la journée sélectionnée et les deux mois voisins sont comparés aux observations historiques. Aucun croisement avec la météo, la lune ou la visibilité.</p><div id="speciesStatus" class="status">En attente du spot.</div><button id="speciesRetry" class="wind-day-button">Relancer la recherche</button><div class="table-scroll"><table><thead><tr><th>Espèce</th><th>Présence historique</th><th>Même mois</th><th>Mois voisins</th><th>Total annuel cumulé</th></tr></thead><tbody id="speciesTable"></tbody></table></div><p class="notice">Les chiffres sont des enregistrements GBIF, pas des poissons ni des probabilités. Les données peuvent provenir de campagnes scientifiques, collections ou observations ; des doublons et biais saisonniers sont possibles. Une absence de données ne signifie pas absence de l’espèce. Profondeur et habitat non filtrés. La présence ne signifie pas que la capture est autorisée. <a href="https://www.gbif.org/" target="_blank" rel="noopener">Source GBIF et contributeurs</a> ; chaque nom ouvre la recherche source.</p></div>
+<div class="panel"><h2>Présences historiques locales — GBIF</h2><p class="notice">Sélection de 22 espèces marines, à environ 20 km du spot, sur les 20 années civiles incluant l’année actuelle. Le mois de la journée sélectionnée et les deux mois voisins sont comparés aux observations historiques. Aucun croisement avec la météo, la lune ou la visibilité.</p><div id="speciesStatus" class="status">En attente du spot.</div><button id="speciesRetry" class="wind-day-button">Relancer la recherche</button><div class="table-scroll"><table><thead><tr><th>Espèce</th><th>Présence historique</th><th>Même mois</th><th>Mois voisins</th><th>Total annuel cumulé</th></tr></thead><tbody id="speciesTable"></tbody></table></div><p class="notice">Les chiffres sont des enregistrements GBIF, pas des poissons ni des probabilités. Les données peuvent provenir de campagnes scientifiques, collections ou observations ; des doublons et biais saisonniers sont possibles. Une absence de données ne signifie pas absence de l’espèce. Profondeur et habitat non filtrés. La présence ne signifie pas que la capture est autorisée. <a href="https://www.gbif.org/" target="_blank" rel="noopener">Source GBIF et contributeurs</a> ; chaque nom ouvre la recherche source.</p></div>
 <h2 class="section-title" id="visibilitySection">👁 POTENTIEL DE VISIBILITÉ SOUS-MARINE</h2>
 <div class="panel">
   <div class="value" id="visibilityScore">N/D</div>
@@ -967,7 +970,7 @@ html {
 
 <footer>
 
-    PROJECT SPEAR V2.0 — BIODIVERSITÉ LOCALE
+    PROJECT SPEAR V2.1 — BATHYMÉTRIE & BIODIVERSITÉ
 
 </footer>
 
@@ -5477,7 +5480,7 @@ function updateComments(){
 
 // V2.0 - Observations historiques, sans modele de presence meteorologique.
 const SPECIES_CATALOG = [
- ['Bar commun','Dicentrarchus labrax'],['Bar mouchete','Dicentrarchus punctatus'],['Dorade royale','Sparus aurata'],['Sar commun','Diplodus sargus'],['Sar a tete noire','Diplodus vulgaris'],['Dorade grise','Spondyliosoma cantharus'],['Vieille','Labrus bergylta'],['Lieu jaune','Pollachius pollachius'],['Mulet lippu','Chelon labrosus'],['Maigre','Argyrosomus regius'],['Dentice commun','Dentex dentex'],['Seriole','Seriola dumerili'],['Bonite','Sarda sarda'],['Rouget-barbet de roche','Mullus surmuletus'],['Turbot','Scophthalmus maximus'],['Sole commune','Solea solea'],['Seiche','Sepia officinalis'],['Poulpe commun','Octopus vulgaris'],['Calmar commun','Loligo vulgaris'],['Homard europeen','Homarus gammarus'],['Araignee de mer','Maja brachydactyla']
+ ['Bar commun','Dicentrarchus labrax'],['Bar mouchete','Dicentrarchus punctatus'],['Dorade royale','Sparus aurata'],['Sar commun','Diplodus sargus'],['Sar a tete noire','Diplodus vulgaris'],['Dorade grise','Spondyliosoma cantharus'],['Vieille','Labrus bergylta'],['Lieu jaune','Pollachius pollachius'],['Mulet lippu','Chelon labrosus'],['Maigre','Argyrosomus regius'],['Dentice commun','Dentex dentex'],['Seriole','Seriola dumerili'],['Bonite','Sarda sarda'],['Rouget-barbet de roche','Mullus surmuletus'],['Turbot','Scophthalmus maximus'],['Sole commune','Solea solea'],['Seiche','Sepia officinalis'],['Poulpe commun','Octopus vulgaris'],['Calmar commun','Loligo vulgaris'],['Homard europeen','Homarus gammarus'],['Araignee de mer','Maja brachydactyla'],['Tourteau','Cancer pagurus']
 ];
 const SPECIES_RADIUS=20, SPECIES_CACHE=30*24*HOUR;
 let speciesResults=[], speciesRun=0, speciesAbort=null, speciesDone=false;
@@ -5531,6 +5534,65 @@ async function loadSpecies(){
 map.on('click',()=>{loadSpecies();});
 daySelector.addEventListener('change',renderSpecies);
 $('speciesRetry').addEventListener('click',loadSpecies);
+
+// V2.1 - Bathymetrie : fonds de secours, puis couches SHOM plus fines.
+const BATHY_SHOM='https://services.data.shom.fr/INSPIRE/wms/r';
+const BATHY_EMOD='https://ows.emodnet-bathymetry.eu/wms';
+// Emprises de preselection larges, NON des polygones de couverture.
+const BATHY_SOURCES=[
+ ['Atlantique','MNT_ATL100m_HOMONIM_PBMA_3857_WMSR',100,[-10,43,4,52]],
+ ['Mediterranee','MNT_MED100m_GDL_CA_HOMONIM_PBMA_3857_WMSR',100,[2,41,9,44.5]],
+ ['Corse','MNT_MED100m_CORSE_HOMONIM_PBMA_3857_WMSR',100,[8,40.5,10,43.5]],
+ ['Morbihan','MNT_COTIER_MORBIHAN_TANDEM_20m_PBMA_3857_WMSR',20,[-3.8,46.8,-1.8,48]],
+ ['Pertuis charentais','MNT_COTIER_PERTUIS_HOMONIM_20m_PBMA_3857_WMSR',20,[-2.5,45.5,-0.5,46.7]],
+ ['Gironde aval','MNT_COTIER_GIRONDE_AVAL_20m_PBMA_3857_WMSR',20,[-2,45,-0.3,46]],
+ ['Arcachon','MNT_COTIER_ARCACHON_HOMONIM_20m_PBMA_3857_WMSR',20,[-2,44,-0.8,45]],
+ ['Golfe normand-breton','MNT_COTIER_GNB_PAPI_SM_20m_PBMA_4326_WMSR',20,[-4,48,-1,50]],
+ ['Pas-de-Calais','MNT_COTIER_DETROIT_PDC_20m_PBMA_WMSR_3857',20,[0,49.5,3.5,52]],
+ ['Saint-Jean-de-Luz','MNT_COTIER_BAIE_SJL_TANDEM_20m_3857_WMSR',20,[-2,43,-1,44]],
+ ['Boulogne','MNT_COTIER_PORT_BSM_TANDEM_10m_PBMA_3857_WMSR',10,[1,50,2,51]],
+ ['Saint-Malo','MNT_COTIER_PORT_SM_PAPI_SM_5m_PBMA_4326_WMSR',5,[-2.5,48.3,-1.5,49]],
+ ['Ile de Re','MNT_COTIER_ILE_DE_RE_5m_PBMA_3857_WMSR',5,[-2,45.8,-0.9,46.6]],
+ ['Litto3D Normandie et Hauts-de-France','L3D_MAR_NHDF_2016_2018_PYR_3857_WMSR',null,[-2.5,48.5,4,52]],
+ ['Litto3D Finistere','LITTO3D_FINISTR_2014_PYR_3857_WMSR',null,[-5.7,47.5,-3,49]],
+ ['Litto3D Iroise','L3D_MAR_PNMI_2012_PYR_3857_WMSR',null,[-6,47.5,-4,49]],
+ ['Litto3D Morbihan','L3D_MAR_MORBIHAN_2015_PYR_3857_WMSR',null,[-4,46.8,-1.8,48.2]],
+ ['Litto3D Bretagne','LITTO3D_BZH_2018_2021_PYR_3857_WMSR',null,[-5.5,47,-1,49.5]],
+ ['Litto3D Rance','L3D_LIDAR_RANCE_2019_WMSR_3857',null,[-2.3,48.2,-1.7,48.8]],
+ ['Litto3D Roches Douvres','L3D_LIDAR_ROCHES_DOUVRES_BARNOUIC_2022_WMSR_3857',null,[-4,48.5,-2,49.5]],
+ ['Litto3D Nouvelle-Aquitaine','LITTO3D_NAQ_2020_2022_PYR_3857_WMSR',null,[-2.5,43,-0.5,46.5]],
+ ['Litto3D Languedoc 2009','LITTO3D_LR_2009_PYR_3857_WMSR',null,[2.5,42,5,44]],
+ ['Litto3D Languedoc 2011','L3D_MAR_LR_2011_PYR_3857_WMSR',null,[2.5,42,5,44]],
+ ['Litto3D Languedoc 2014-2015','L3D_MAR_LR_2014_2015_WMSR_3857',null,[2.5,42,5,44]],
+ ['Litto3D PACA','LITTO3D_PACA_2015_PYR_3857_WMSR',null,[4,42.5,8,44.5]],
+ ['Litto3D Corse','L3D_LIDAR_CORSE_2017_2018_PYR_3857_WMSR',null,[8,41,10,43.5]]
+];
+let bathyMap=null,bathyControl=null,bathyLayers=[],bathyMarker=null,bathyEpoch=0;
+function bathyLabel(s){return s[0]+(s[2]?' - maille nominale '+s[2]+' m':' - resolution locale non verifiee');}
+function renderBathy(){
+ if(!selectedSpot)return;
+ const epoch=++bathyEpoch, p=[selectedSpot.lat,selectedSpot.lon];
+ if(!bathyMap){bathyMap=L.map('bathyMap',{maxZoom:19});L.control.scale({imperial:false}).addTo(bathyMap);}
+ if(bathyControl)bathyControl.remove();
+ bathyLayers.forEach(l=>bathyMap.removeLayer(l));bathyLayers=[];
+ if(bathyMarker)bathyMarker.remove();
+ bathyMap.setView(p,15);bathyMap.invalidateSize();
+ const base=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri World Imagery'}).addTo(bathyMap);bathyLayers.push(base);
+ const em=L.tileLayer.wms(BATHY_EMOD,{layers:'emodnet:mean_multicolour',format:'image/png',transparent:true,version:'1.1.1',maxZoom:19,attribution:'EMODnet Bathymetry'}).addTo(bathyMap);bathyLayers.push(em);
+ const overlays={'EMODnet - maille regionale ~115 m':em};
+ const candidates=BATHY_SOURCES.filter(s=>{const [w,so,e,n]=s[3];return p[1]>=w&&p[1]<=e&&p[0]>=so&&p[0]<=n;});
+ let errors=new Set();
+ function status(){if(epoch!==bathyEpoch)return;setText('bathyStatus','Couches candidates : '+(candidates.length?candidates.map(bathyLabel).join(' ; '):'aucune couche SHOM locale preselectionnee')+'. Fond de secours EMODnet. '+(errors.size?'Erreur de chargement sur : '+[...errors].join(', ')+'. ':'')+'La couverture exacte au marqueur n’est pas confirmee ; une tuile transparente peut laisser apparaitre le fond moins detaille.');}
+ em.on('tileerror',()=>{errors.add('EMODnet');status();});
+ candidates.forEach((s,i)=>{const l=L.tileLayer.wms(BATHY_SHOM,{layers:s[1],format:'image/png',transparent:true,version:'1.1.1',maxZoom:19,zIndex:10+i,attribution:'Shom - '+s[0]}).addTo(bathyMap);l.on('tileerror',()=>{errors.add(s[0]);status();});overlays[bathyLabel(s)]=l;bathyLayers.push(l);});
+ bathyControl=L.control.layers({},overlays,{collapsed:true}).addTo(bathyMap);
+ bathyMarker=L.marker(p).addTo(bathyMap).bindTooltip('Spot selectionne');
+ status();
+ $('bathyOpacity').value='100';
+ requestAnimationFrame(()=>{if(epoch===bathyEpoch)bathyMap.invalidateSize();});
+}
+$('bathyOpacity').addEventListener('input',e=>{bathyLayers.slice(1).forEach(l=>l.setOpacity(Number(e.target.value)/100));});
+map.on('click',renderBathy);
 
 </script>
 
