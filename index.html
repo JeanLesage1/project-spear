@@ -391,8 +391,8 @@ html {
 
 <h2 class="section-title" id="windowSummarySection">SYNTHÈSE DES CRÉNEAUX PRÉFÉRENTIELS</h2>
 <div class="panel"><div id="windowSummary" class="analysis">En attente des marées et de la météo.</div><p class="notice">Conditions modélisées pendant les créneaux de marée, non une recommandation de mise à l’eau. Les moyennes ne remplacent pas les maxima ni les conditions locales.</p></div>
-<h2 class="section-title" id="bathySection">RELIEF SOUS-MARIN — LITTO3D</h2>
-<div class="panel"><h2>Carte bathymétrique locale</h2><div id="bathyMap" style="height:420px; width:100%; background:#102b40; border-radius:8px"></div><label for="bathyOpacity">Opacité des couches bathymétriques</label> <input id="bathyOpacity" type="range" min="0" max="100" value="100" style="width:100%"><p id="bathyStatus" class="notice"></p><p class="notice">Priorité visuelle à Litto3D, puis aux MNT côtiers et régionaux du Shom, puis EMODnet. Le menu de couches permet d’isoler chaque source. Les couleurs et références verticales peuvent différer selon les produits. Aucun calcul de profondeur au clic : le WMS raster Shom ne fournit pas cette interrogation. Ne pas utiliser pour la navigation. <a href="https://data.shom.fr/" target="_blank" rel="noopener">Catalogue Shom</a> · <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet</a></p></div>
+<h2 class="section-title" id="bathySection">CARTOGRAPHIE MARINE — SHOM & LITTO3D</h2>
+<div class="panel"><h2>Carte marine locale</h2><label for="marineMapMode">Fond cartographique</label><select id="marineMapMode"><option value="bathy">Bathymétrie Litto3D / MNT / EMODnet</option><option value="raster">SHOM RasterMarine (test du flux)</option><option value="satellite">Satellite Esri</option></select><p id="rasterStatus" class="notice" role="status">RasterMarine : sélectionnez ce fond pour tester son accès. Le SHOM propose ce flux par abonnement.</p><p class="notice"><a href="https://data.shom.fr/" target="_blank" rel="noopener">Consulter le portail officiel du SHOM</a> · <a href="https://diffusion.shom.fr/rastermarine25.html" target="_blank" rel="noopener">Conditions d’accès RasterMarine</a></p><div id="bathyMap" style="height:420px; width:100%; background:#102b40; border-radius:8px"></div><label for="bathyOpacity">Opacité des couches bathymétriques</label> <input id="bathyOpacity" type="range" min="0" max="100" value="100" style="width:100%"><p id="bathyStatus" class="notice"></p><p class="notice">Priorité visuelle à Litto3D, puis aux MNT côtiers et régionaux du Shom, puis EMODnet. Le menu de couches permet d’isoler chaque source. Les couleurs et références verticales peuvent différer selon les produits. Aucun calcul de profondeur au clic : le WMS raster Shom ne fournit pas cette interrogation. Ne pas utiliser pour la navigation. <a href="https://data.shom.fr/" target="_blank" rel="noopener">Catalogue Shom</a> · <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet</a></p></div>
 <h2 class="section-title" id="speciesSection">🐟 ESPÈCES POTENTIELLEMENT PRÉSENTES</h2>
 <div class="panel"><h2>Présences historiques locales — GBIF</h2><p class="notice">Sélection de 22 espèces marines, à environ 20 km du spot, sur les 20 années civiles incluant l’année actuelle. Le mois de la journée sélectionnée et les deux mois voisins sont comparés aux observations historiques. Aucun croisement avec la météo, la lune ou la visibilité.</p><div id="speciesStatus" class="status">En attente du spot.</div><button id="speciesRetry" class="wind-day-button">Relancer la recherche</button><div class="table-scroll"><table><thead><tr><th>Espèce</th><th>Présence historique</th><th>Même mois</th><th>Mois voisins</th><th>Total annuel cumulé</th></tr></thead><tbody id="speciesTable"></tbody></table></div><p class="notice">Les chiffres sont des enregistrements GBIF, pas des poissons ni des probabilités. Les données peuvent provenir de campagnes scientifiques, collections ou observations ; des doublons et biais saisonniers sont possibles. Une absence de données ne signifie pas absence de l’espèce. Profondeur et habitat non filtrés. La présence ne signifie pas que la capture est autorisée. <a href="https://www.gbif.org/" target="_blank" rel="noopener">Source GBIF et contributeurs</a> ; chaque nom ouvre la recherche source.</p></div>
 <h2 class="section-title" id="visibilitySection">👁 POTENTIEL DE VISIBILITÉ SOUS-MARINE</h2>
@@ -970,7 +970,7 @@ html {
 
 <footer>
 
-    PROJECT SPEAR V2.1 — BATHYMÉTRIE & BIODIVERSITÉ
+    PROJECT SPEAR V2.2 — CARTOGRAPHIE MARINE & BIODIVERSITÉ
 
 </footer>
 
@@ -5568,11 +5568,53 @@ const BATHY_SOURCES=[
  ['Litto3D Corse','L3D_LIDAR_CORSE_2017_2018_PYR_3857_WMSR',null,[8,41,10,43.5]]
 ];
 let bathyMap=null,bathyControl=null,bathyLayers=[],bathyMarker=null,bathyEpoch=0;
+// RasterMarine : endpoint officiel, sans contournement de l'authentification.
+const RASTER_MARINE_URL = BATHY_SHOM;
+const RASTER_MARINE_LAYER = 'RASTER_MARINE_3857_WMSR';
+let rasterLayer=null, rasterTimer=null, rasterRun=0, bathyActive=[];
+function applyMarineMapMode(){
+ if(!bathyMap || !rasterLayer)return;
+ const mode=$('marineMapMode').value;
+ clearTimeout(rasterTimer); ++rasterRun;
+ if(bathyMap.hasLayer(rasterLayer))bathyMap.removeLayer(rasterLayer);
+ bathyMap.getPane('tilePane').style.visibility='';
+ if(mode==='bathy'){
+   bathyActive.forEach(l=>{if(!bathyMap.hasLayer(l))l.addTo(bathyMap);});
+   if(bathyControl && !bathyControl._map)bathyControl.addTo(bathyMap);
+   $('bathyOpacity').disabled=false;
+   setText('rasterStatus','RasterMarine non activé. Sélectionnez ce fond pour tester son accès.');
+   return;
+ }
+ if($('bathyOpacity').disabled===false){
+   bathyActive=bathyLayers.slice(1).filter(l=>bathyMap.hasLayer(l));
+ }
+ if(bathyControl)bathyControl.remove();
+ bathyLayers.slice(1).forEach(l=>bathyMap.removeLayer(l));
+ $('bathyOpacity').disabled=true;
+ if(mode==='satellite'){setText('rasterStatus','Fond satellite Esri. RasterMarine non activé.');return;}
+ // Fond opaque neutre : ne jamais confondre le satellite avec une carte marine.
+ bathyMap.getPane('tilePane').style.visibility='hidden';
+ const run=rasterRun, layer=rasterLayer;
+ let ok=0, failed=0;
+ layer.off('loading tileload tileerror load');
+ function valid(){return run===rasterRun && bathyMap.hasLayer(layer);}
+ function report(){if(!valid())return;setText('rasterStatus', ok ? 'RasterMarine : '+ok+' tuile(s) reçue(s)'+(failed?' ; '+failed+' en erreur':'')+'. Une réponse image ne garantit pas la couverture ni les droits de réutilisation.' : 'RasterMarine indisponible ou sans image exploitable. Accès par abonnement possible ; choisissez Bathymétrie ou Satellite.');}
+ layer.on('loading',()=>{if(!valid())return;ok=0;failed=0;clearTimeout(rasterTimer);setText('rasterStatus','Test du flux officiel RasterMarine…');rasterTimer=setTimeout(report,12000);});
+ layer.on('tileload',()=>{if(valid())ok++;});
+ layer.on('tileerror',()=>{if(valid())failed++;});
+ layer.on('load',()=>{clearTimeout(rasterTimer);report();});
+ setText('rasterStatus','Test du flux officiel RasterMarine…');
+ layer.addTo(bathyMap);
+}
+$('marineMapMode').addEventListener('change',applyMarineMapMode);
 function bathyLabel(s){return s[0]+(s[2]?' - maille nominale '+s[2]+' m':' - resolution locale non verifiee');}
 function renderBathy(){
  if(!selectedSpot)return;
  const epoch=++bathyEpoch, p=[selectedSpot.lat,selectedSpot.lon];
  if(!bathyMap){bathyMap=L.map('bathyMap',{maxZoom:19});L.control.scale({imperial:false}).addTo(bathyMap);}
+ clearTimeout(rasterTimer); ++rasterRun;
+ if(rasterLayer){rasterLayer.off();bathyMap.removeLayer(rasterLayer);}
+ bathyMap.getPane('tilePane').style.visibility='';
  if(bathyControl)bathyControl.remove();
  bathyLayers.forEach(l=>bathyMap.removeLayer(l));bathyLayers=[];
  if(bathyMarker)bathyMarker.remove();
@@ -5586,9 +5628,15 @@ function renderBathy(){
  em.on('tileerror',()=>{errors.add('EMODnet');status();});
  candidates.forEach((s,i)=>{const l=L.tileLayer.wms(BATHY_SHOM,{layers:s[1],format:'image/png',transparent:true,version:'1.1.1',maxZoom:19,zIndex:10+i,attribution:'Shom - '+s[0]}).addTo(bathyMap);l.on('tileerror',()=>{errors.add(s[0]);status();});overlays[bathyLabel(s)]=l;bathyLayers.push(l);});
  bathyControl=L.control.layers({},overlays,{collapsed:true}).addTo(bathyMap);
+ bathyActive=bathyLayers.slice(1);
+ // A dedicated pane above the neutral background, below marker and tooltip panes.
+ if(!bathyMap.getPane('rasterMarinePane')){bathyMap.createPane('rasterMarinePane');bathyMap.getPane('rasterMarinePane').style.zIndex=250;}
+ rasterLayer=L.tileLayer.wms(RASTER_MARINE_URL,{layers:RASTER_MARINE_LAYER,styles:'',format:'image/png',transparent:false,version:'1.1.1',maxZoom:19,pane:'rasterMarinePane',attribution:'© SHOM — RasterMarine'});
  bathyMarker=L.marker(p).addTo(bathyMap).bindTooltip('Spot selectionne');
  status();
  $('bathyOpacity').value='100';
+ $('bathyOpacity').disabled=false;
+ applyMarineMapMode();
  requestAnimationFrame(()=>{if(epoch===bathyEpoch)bathyMap.invalidateSize();});
 }
 $('bathyOpacity').addEventListener('input',e=>{bathyLayers.slice(1).forEach(l=>l.setOpacity(Number(e.target.value)/100));});
