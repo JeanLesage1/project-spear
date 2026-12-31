@@ -406,7 +406,7 @@ html {
   <label for="windPeriod">Période avant maintenant</label><select id="windPeriod"><option value="24">24 h</option><option value="72">72 h</option><option value="168">7 jours</option><option value="336" selected>14 jours</option></select>
   <button id="windAllDays" class="wind-day-button">Toute la période</button>
   <div id="windLocalMap" style="height:320px;margin:12px 0;border-radius:8px"></div>
-  <p class="notice">Flèches vers le spot : provenance du vent. Longueur = fréquence, épaisseur = vitesse moyenne, couleur = ancienneté moyenne du secteur (cyan ≤24 h, bleu ≤72 h, violet ≤7 j, jaune au-delà). Vent calme &lt;1 km/h exclu. Vent de terre : risque de dérive vers le large.</p>
+  <p class="notice">Flèches vers le spot : provenance du vent. Longueur = fréquence, épaisseur = vitesse moyenne, direction exacte = moyenne pondérée dans chaque secteur ; couleur = ancienneté moyenne du secteur (cyan ≤24 h, bleu ≤72 h, violet ≤7 j, jaune au-delà). Vent calme &lt;1 km/h exclu. Vent de terre : risque de dérive vers le large.</p>
   <p id="windMapSummary" class="analysis"></p>
   <div class="chart-container"><canvas id="windRoseChart"></canvas></div>
 <p class="analysis" id="comment_windRoseChart"></p>
@@ -964,7 +964,7 @@ html {
 
 <footer>
 
-    PROJECT SPEAR V1.9 — UNDERWATER VISIBILITY INTELLIGENCE
+    PROJECT SPEAR V1.9.1 — UNDERWATER VISIBILITY INTELLIGENCE
 
 </footer>
 
@@ -1267,7 +1267,7 @@ function compass(degrees) {
 
         Math.round(normalized / 22.5) % 16
 
-    ] + ' (' + Math.round(normalized) + '°)';
+    ] + ' (' + (Math.round(normalized)%360) + '°)';
 
 }
 
@@ -5213,7 +5213,7 @@ function renderWeatherRecent() {
 
 }
 
-// V1.9 : indice experimental, aucun appel meteo supplementaire.
+// V1.9.1 : indice experimental, aucun appel meteo supplementaire.
 const VIS_WEIGHTS = { swellPast:35, rain:25, wind:15, swellNow:10, chop:10, current:5 };
 const VIS_LABELS = { swellPast:'Houle historique', rain:'Pluies historiques', wind:'Vent historique', swellNow:'Houle à cette heure', chop:'Mer du vent', current:'Courants' };
 const VIS_CONFIG = { swellHalfLife:24, swellScale:12, rainScale:30, windScale:35, windHalfLife:48, chopScale:1.2, currentScale:1.5, minCoverage:0.8 };
@@ -5296,6 +5296,11 @@ function windDestination(lat,lon,bearing,meters) {
     const q=Math.asin(Math.sin(p)*Math.cos(d)+Math.cos(p)*Math.sin(d)*Math.cos(b));
     return [q/r,(l+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(p),Math.cos(d)-Math.sin(p)*Math.sin(q)))/r];
 }
+function representativeWind(rows) {
+    const valid=rows.filter(r=>Number.isFinite(r.wind_direction_10m)&&Number.isFinite(r.wind_speed_10m)&&r.wind_speed_10m>=1);
+    const direction=circularMean(values(valid,'wind_direction_10m'),values(valid,'wind_speed_10m'));
+    return {direction,speed:avg(values(valid,'wind_speed_10m')),count:valid.length};
+}
 function windBins(rows) {
     const bins=Array.from({length:8},(_,i)=>({dir:i*45,rows:[]}));
     rows.forEach(r=>{if(Number.isFinite(r.wind_direction_10m)&&Number.isFinite(r.wind_speed_10m)&&r.wind_speed_10m>=1) bins[Math.round(((r.wind_direction_10m%360+360)%360)/45)%8].rows.push(r);});
@@ -5327,12 +5332,14 @@ function renderWindHistory() {
         const age=avg(b.rows.map(r=>(now-r.timestamp)/HOUR));
         const color=age<=24?'#22d3ee':age<=72?'#60a5fa':age<=168?'#a78bfa':'#fbbf24';
         const lat=selectedSpot.lat, lon=selectedSpot.lon, length=500+frequency*3200;
-        const start=windDestination(lat,lon,b.dir,length), tip=windDestination(lat,lon,b.dir,130);
-        const left=windDestination(tip[0],tip[1],b.dir-30,180), right=windDestination(tip[0],tip[1],b.dir+30,180);
+        const bearing=representativeWind(b.rows).direction;
+        if(!Number.isFinite(bearing)) return;
+        const start=windDestination(lat,lon,bearing,length), tip=windDestination(lat,lon,bearing,130);
+        const left=windDestination(tip[0],tip[1],bearing-30,180), right=windDestination(tip[0],tip[1],bearing+30,180);
         const style={color,weight:Math.min(10,2+speed/6),opacity:.95};
         const line=L.polyline([start,tip],style).addTo(windLayer);
         L.polyline([left,tip,right],style).addTo(windLayer);
-        line.bindTooltip(compass(b.dir)+' · '+fmt(frequency*100,'%',0)+' · '+fmt(speed,'km/h',0));
+        line.bindTooltip(compass(bearing)+' · '+fmt(frequency*100,'%',0)+' · '+fmt(speed,'km/h',0));
     });
     makeChart('windRoseChart',{type:'radar',data:{labels:['N','NE','E','SE','S','SO','O','NO'],datasets:[{label:'Fréquence des vents non calmes (%)',data:bins.map(b=>n?100*b.rows.length/n:null),borderColor:'#38bdf8',backgroundColor:'rgba(56,189,248,.25)',pointBackgroundColor:'#38bdf8'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#fff'}}},scales:{r:{beginAtZero:true,pointLabels:{color:'#fff'},ticks:{color:'#a4c7da',backdropColor:'transparent'},grid:{color:'#416078'},angleLines:{color:'#416078'}}}}});
     const classes={Mer:0,Terre:0,'Latéral':0};
@@ -5342,9 +5349,9 @@ function renderWindHistory() {
     const tbody=$('windDailyTable'); tbody.replaceChildren();
     const all=(weatherData?.rows||[]).filter(r=>r.timestamp<=now&&r.timestamp>now-Number($('windPeriod').value)*HOUR);
     [...new Set(all.map(r=>r.date))].sort().reverse().forEach(date=>{
-        const group=all.filter(r=>r.date===date), bins=windBins(group).sort((a,b)=>b.rows.length-a.rows.length), dominant=bins[0].rows.length?bins[0].dir:null;
+        const group=all.filter(r=>r.date===date), dominant=representativeWind(group).direction;
         const tr=tbody.insertRow(); const button=document.createElement('button');button.textContent=date.slice(8)+'/'+date.slice(5,7);button.className='wind-day-button';button.setAttribute('aria-pressed',String(windDay===date));button.onclick=()=>{windDay=windDay===date?'':date;renderWindHistory();};tr.insertCell().append(button);
-        [compass(dominant),Number.isFinite(dominant)?['↓','↙','←','↖','↑','↗','→','↘'][dominant/45]:'N/D',fmt(avg(values(group,'wind_speed_10m')),'km/h',0)].forEach(v=>tr.insertCell().textContent=v);
+        [compass(dominant),Number.isFinite(dominant)?['↓','↙','←','↖','↑','↗','→','↘'][Math.round(dominant/45)%8]:'N/D',fmt(avg(values(group,'wind_speed_10m')),'km/h',0)].forEach(v=>tr.insertCell().textContent=v);
     });
 }
 function orientationKey(){return 'spear_orientation_'+selectedSpot.lat.toFixed(4)+'_'+selectedSpot.lon.toFixed(4);}
@@ -5360,7 +5367,7 @@ $('windAllDays').addEventListener('click',()=>{windDay='';renderWindHistory();})
 daySelector.addEventListener('change',()=>{renderVisibilityDay(); updateSynthesis();});
 
 
-// V1.9 : synthese par creneau et commentaires calcules.
+// V1.9.1 : synthese par creneau et commentaires calcules.
 // Phase lunaire approximative : cycle synodique moyen, reference nouvelle lune UTC.
 function moonPhase(t){
     const age=((t-Date.UTC(2000,0,6,18,14))/86400000%29.530588853+29.530588853)%29.530588853;
@@ -5383,14 +5390,17 @@ function addForecastWindMap(card,rows){
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri World Imagery'}).addTo(local);
     L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',{maxNativeZoom:18,maxZoom:19,attribution:'OpenSeaMap'}).addTo(local);
     L.marker(center).addTo(local).bindTooltip('Spot');
-    const bins=windBins(rows), n=bins.reduce((s,b)=>s+b.rows.length,0);
-    bins.forEach(b=>{if(!b.rows.length)return;const speed=avg(values(b.rows,'wind_speed_10m')),f=b.rows.length/n;
-        const start=windDestination(...center,b.dir,500+f*2400),tip=windDestination(...center,b.dir,150);
-        const left=windDestination(...tip,b.dir-30,180),right=windDestination(...tip,b.dir+30,180);
-        const style={color:'#38bdf8',weight:Math.min(10,2+speed/6),opacity:.95};
-        L.polyline([start,tip],style).addTo(local).bindTooltip(compass(b.dir)+' · '+fmt(speed,'km/h',0)+' · '+fmt(f*100,'%',0));L.polyline([left,tip,right],style).addTo(local);
-    });
-    note.textContent=n?'Vent prévu au spot, par secteur de provenance. Flèches vers le spot ; longueur = fréquence, épaisseur = vitesse. Pas de champ de vent spatial calculé.':'Aucun vent directionnel exploitable (calme ou données absentes).';
+    const wind=representativeWind(rows), bearing=wind.direction;
+    if(Number.isFinite(bearing)) {
+        const start=windDestination(...center,bearing,1100),tip=windDestination(...center,bearing,150);
+        const left=windDestination(...tip,bearing-30,180),right=windDestination(...tip,bearing+30,180);
+        const style={color:'#38bdf8',weight:Math.min(10,2+wind.speed/6),opacity:.95};
+        L.polyline([start,tip],style).addTo(local).bindTooltip(compass(bearing)+' · '+fmt(wind.speed,'km/h',0));
+        L.polyline([left,tip,right],style).addTo(local);
+        note.textContent='Provenance moyenne pondérée par la vitesse : '+compass(bearing)+'. Une seule flèche vers le spot ; épaisseur = vitesse moyenne hors calme. Les variations horaires restent dans le tableau détaillé.';
+    } else {
+        note.textContent=wind.count?'Directions trop dispersées : aucune direction moyenne représentative.':'Aucun vent directionnel exploitable (calme ou données absentes).';
+    }
     requestAnimationFrame(()=>{if(forecastWindMaps.includes(local))local.invalidateSize();});
 }
 function updateSynthesis(){
@@ -5421,7 +5431,7 @@ function updateSynthesis(){
         const waves=peak(past,'wave_height'), swell=peak(past,'swell_wave_height');
         const agitation=Number.isFinite(waves)?(waves>=1.5?'Épisode agité selon le seuil indicatif de 1,5 m.':waves<=.5?'Faible agitation modélisée selon le seuil de 0,5 m.':'Agitation intermédiaire selon les seuils indicatifs.'):'Historique insuffisant.';
         section('🐟 Faune et flore',[['Phase lunaire',moonPhase(anchor)],['Vagues max. 72 h avant le créneau',fmt(waves,'m',2)],['Houle max. 72 h avant le créneau',fmt(swell,'m',2)],['Eau de surface',fmt(mean(m,'sea_surface_temperature'),'°C')],['Présence des poissons près du littoral','Non déterminable']],agitation+' La houle peut modifier les habitats et la disponibilité des proies, mais la météo et la lune seules ne permettent pas de prédire la présence des poissons. Effet variable selon espèces, saison et habitat ; aucune prévision de flore.');
-        section('☀️ Météo',[['Temps',codes.join(' / ')||'N/D'],['Air',fmt(mean(w,'temperature_2m'),'°C')],['Vent',fmt(mean(w,'wind_speed_10m'),'km/h',0)+' · '+dir(w,'wind_direction_10m','wind_speed_10m')],['Rafales max.',fmt(peak(w,'wind_gusts_10m'),'km/h',0)],['Pluie horaire max.',fmt(peak(w,'precipitation'),'mm')]]);
+        section('☀️ Météo',[['Temps',codes.join(' / ')||'N/D'],['Air',fmt(mean(w,'temperature_2m'),'°C')],['Vent',fmt(mean(w,'wind_speed_10m'),'km/h',0)+' · '+compass(representativeWind(w).direction)],['Rafales max.',fmt(peak(w,'wind_gusts_10m'),'km/h',0)],['Pluie horaire max.',fmt(peak(w,'precipitation'),'mm')]]);
         addForecastWindMap(card,w);
         section('🌊 Météo marine',[['Houle',fmt(mean(m,'swell_wave_height'),'m',2)+' · max. '+fmt(peak(m,'swell_wave_height'),'m',2)],['Période et provenance',fmt(mean(m,'swell_wave_period'),'s')+' · '+dir(m,'swell_wave_direction','swell_wave_height')],['Vagues max.',fmt(peak(m,'wave_height'),'m',2)],['Mer du vent max.',fmt(peak(m,'wind_wave_height'),'m',2)],['Courant max.',fmt(peak(m,'current_knots'),'nd',2)],['Direction du courant',dir(m,'ocean_current_direction','current_knots')],['Température de l’eau',fmt(mean(m,'sea_surface_temperature'),'°C')]]);
         const note=document.createElement('p');note.className='notice';note.textContent='Échantillons horaires : mer '+m.length+', météo '+w.length+', indice '+scores.length+'/'+v.length+'. N/D ≠ zéro. Phase lunaire approximative, pas un calendrier de pêche validé.';card.append(note);
@@ -5441,8 +5451,8 @@ function updateComments(){
     say('marineCards','Houle moyenne '+mean(m,'swell_wave_height','m',2)+', eau '+mean(m,'sea_surface_temperature','°C')+', courant maximal '+peak(m,'current_knots','nd',2)+'.');
     say('marineDayChart','Vagues maximales '+peak(m,'wave_height','m',2)+', houle maximale '+peak(m,'swell_wave_height','m',2)+', mer du vent maximale '+peak(m,'wind_wave_height','m',2)+'.');
     say('currentDayChart','Courant moyen '+mean(m,'current_knots','nd',2)+', maximum '+peak(m,'current_knots','nd',2)+'. Le modèle ne décrit pas nécessairement les courants de marée locaux.');
-    say('weatherCards','Vent moyen '+mean(w,'wind_speed_10m','km/h',0)+' de '+dir(w,'wind_direction_10m','wind_speed_10m')+', pluie cumulée sur les échantillons du jour '+fmt(sum(values(w,'precipitation')),'mm')+'.');
-    say('windDayChart','Vent moyen '+mean(w,'wind_speed_10m','km/h',0)+', rafales maximales '+peak(w,'wind_gusts_10m','km/h',0)+', provenance '+dir(w,'wind_direction_10m','wind_speed_10m')+'.');
+    say('weatherCards','Vent moyen '+mean(w,'wind_speed_10m','km/h',0)+' de '+compass(representativeWind(w).direction)+', pluie cumulée sur les échantillons du jour '+fmt(sum(values(w,'precipitation')),'mm')+'.');
+    say('windDayChart','Vent moyen '+mean(w,'wind_speed_10m','km/h',0)+', rafales maximales '+peak(w,'wind_gusts_10m','km/h',0)+', provenance '+compass(representativeWind(w).direction)+'.');
     say('rainDayChart','Cumul sur les heures affichées : '+fmt(sum(values(w,'precipitation')),'mm')+'. Maximum horaire '+peak(w,'precipitation','mm')+'.');
     say('temperatureDayChart','Air : '+fmt(min(values(w,'temperature_2m')),'°C')+' à '+peak(w,'temperature_2m','°C')+'. Ressenti moyen '+mean(w,'apparent_temperature','°C')+'.');
     say('cloudDayChart','Couverture moyenne '+mean(w,'cloud_cover','%',0)+', rayonnement maximal '+peak(w,'shortwave_radiation','W/m²',0)+'. La luminosité ne mesure pas la transparence de l’eau.');
