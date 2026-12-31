@@ -360,6 +360,7 @@ html {
 
     <div class="navigation">
 
+        <a href="#windowSummarySection">Synthèse</a>
         <a href="#visibilitySection">👁 Visibilité</a>
 <a href="#windMapSection">🧭 Vents</a>
 <a href="#tideSection">🌊 Marées</a>
@@ -386,14 +387,16 @@ html {
 
     </div>
 
+<h2 class="section-title" id="windowSummarySection">SYNTHÈSE DES CRÉNEAUX PRÉFÉRENTIELS</h2>
+<div class="panel"><div id="windowSummary" class="analysis">En attente des marées et de la météo.</div><p class="notice">Conditions modélisées pendant les créneaux de marée, non une recommandation de mise à l’eau. Les moyennes ne remplacent pas les maxima ni les conditions locales.</p></div>
 <h2 class="section-title" id="visibilitySection">👁 POTENTIEL DE VISIBILITÉ SOUS-MARINE</h2>
 <div class="panel">
   <div class="value" id="visibilityScore">N/D</div>
   <p id="visibilityTrend"></p><p id="visibilityComment" class="analysis"></p>
   <p class="notice">Indice expérimental sur 100, ni mesure en mètres ni indicateur de sécurité. Même un score élevé ne garantit pas une bonne visibilité. Houle et courants locaux à vérifier indépendamment.</p>
-  <div class="grid" id="visibilityFactors"></div>
-  <h3>Évolution horaire — jour sélectionné</h3><div class="chart-container"><canvas id="visibilityDayChart"></canvas></div>
+  <div class="grid" id="visibilityFactors"></div><p class="analysis" id="comment_visibilityFactors"></p>
   <h3>Historique et prévisions — 21 jours</h3><div class="chart-container"><canvas id="visibilityHistoryChart"></canvas></div>
+<p class="analysis" id="comment_visibilityHistoryChart"></p>
   <p class="notice">Gris : passé ; bleu : aujourd’hui et prévisions. Les premières journées peuvent rester sans score faute d’historique antérieur. Les pluies en mer ne représentent pas le ruissellement terrestre.</p>
 </div>
 <div class="panel" id="windMapSection">
@@ -406,8 +409,9 @@ html {
   <p class="notice">Flèches vers le spot : provenance du vent. Longueur = fréquence, épaisseur = vitesse moyenne, couleur = ancienneté moyenne du secteur (cyan ≤24 h, bleu ≤72 h, violet ≤7 j, jaune au-delà). Vent calme &lt;1 km/h exclu. Vent de terre : risque de dérive vers le large.</p>
   <p id="windMapSummary" class="analysis"></p>
   <div class="chart-container"><canvas id="windRoseChart"></canvas></div>
+<p class="analysis" id="comment_windRoseChart"></p>
   <h3>Origine dominante par jour — cliquer sur une date</h3>
-  <div class="table-scroll"><table><thead><tr><th>Date</th><th>Provenance</th><th>Vers</th><th>Vent moyen</th><th>Type</th></tr></thead><tbody id="windDailyTable"></tbody></table></div>
+  <div class="table-scroll"><table><thead><tr><th>Date</th><th>Provenance</th><th>Vers</th><th>Vent moyen</th></tr></thead><tbody id="windDailyTable"></tbody></table></div>
   <p class="notice">La classification terre/mer repose uniquement sur l’orientation manuelle, sans calcul du relief ou des obstacles. La direction dominante est le secteur le plus fréquent.</p>
 </div>
 
@@ -488,6 +492,7 @@ html {
             <div class="chart-container">
                 <canvas id="tideChart"></canvas>
             </div>
+<p class="analysis" id="comment_tideChart"></p>
 
             <p class="favorable-legend">
                 🟩 Mi-marée montante → Pleine mer + 1 h
@@ -557,7 +562,7 @@ html {
 
             <h2>Conditions marines du jour</h2>
 
-            <div class="grid" id="marineCards"></div>
+            <div class="grid" id="marineCards"></div><p class="analysis" id="comment_marineCards"></p>
 
         </div>
 
@@ -568,6 +573,7 @@ html {
             <div class="chart-container">
                 <canvas id="marineDayChart"></canvas>
             </div>
+<p class="analysis" id="comment_marineDayChart"></p>
 
             <p class="favorable-legend">
                 🟩 Créneaux préférentiels de marée
@@ -582,6 +588,7 @@ html {
             <div class="chart-container">
                 <canvas id="currentDayChart"></canvas>
             </div>
+<p class="analysis" id="comment_currentDayChart"></p>
 
             <p class="notice">
                 Courants modélisés. Les courants locaux
@@ -606,7 +613,7 @@ html {
 
             <h2>Prévisions météorologiques du jour</h2>
 
-            <div class="grid" id="weatherCards"></div>
+            <div class="grid" id="weatherCards"></div><p class="analysis" id="comment_weatherCards"></p>
 
         </div>
 
@@ -617,6 +624,7 @@ html {
             <div class="chart-container">
                 <canvas id="windDayChart"></canvas>
             </div>
+<p class="analysis" id="comment_windDayChart"></p>
 
             <p class="favorable-legend">
                 🟩 Créneaux préférentiels de marée
@@ -631,6 +639,7 @@ html {
             <div class="chart-container">
                 <canvas id="rainDayChart"></canvas>
             </div>
+<p class="analysis" id="comment_rainDayChart"></p>
 
         </div>
 
@@ -641,6 +650,7 @@ html {
             <div class="chart-container">
                 <canvas id="temperatureDayChart"></canvas>
             </div>
+<p class="analysis" id="comment_temperatureDayChart"></p>
 
         </div>
 
@@ -651,6 +661,7 @@ html {
             <div class="chart-container">
                 <canvas id="cloudDayChart"></canvas>
             </div>
+<p class="analysis" id="comment_cloudDayChart"></p>
 
         </div>
 
@@ -741,6 +752,7 @@ html {
             <div class="chart-container">
                 <canvas id="waveHistoryChart"></canvas>
             </div>
+<p class="analysis" id="comment_waveHistoryChart"></p>
 
             <p class="notice">
                 Maximum quotidien des hauteurs significatives
@@ -756,6 +768,7 @@ html {
             <div class="chart-container">
                 <canvas id="periodHistoryChart"></canvas>
             </div>
+<p class="analysis" id="comment_periodHistoryChart"></p>
 
         </div>
 
@@ -766,6 +779,7 @@ html {
             <div class="chart-container">
                 <canvas id="waterHistoryChart"></canvas>
             </div>
+<p class="analysis" id="comment_waterHistoryChart"></p>
 
         </div>
 
@@ -776,6 +790,7 @@ html {
             <div class="chart-container">
                 <canvas id="currentHistoryChart"></canvas>
             </div>
+<p class="analysis" id="comment_currentHistoryChart"></p>
 
         </div>
 
@@ -800,6 +815,7 @@ html {
             <div class="chart-container">
                 <canvas id="windHistoryChart"></canvas>
             </div>
+<p class="analysis" id="comment_windHistoryChart"></p>
 
         </div>
 
@@ -810,6 +826,7 @@ html {
             <div class="chart-container">
                 <canvas id="directionHistoryChart"></canvas>
             </div>
+<p class="analysis" id="comment_directionHistoryChart"></p>
 
         </div>
 
@@ -820,6 +837,7 @@ html {
             <div class="chart-container">
                 <canvas id="rainHistoryChart"></canvas>
             </div>
+<p class="analysis" id="comment_rainHistoryChart"></p>
 
             <p class="notice">
                 Cumul quotidien des précipitations.
@@ -834,6 +852,7 @@ html {
             <div class="chart-container">
                 <canvas id="pressureHistoryChart"></canvas>
             </div>
+<p class="analysis" id="comment_pressureHistoryChart"></p>
 
         </div>
 
@@ -844,6 +863,7 @@ html {
             <div class="chart-container">
                 <canvas id="airHistoryChart"></canvas>
             </div>
+<p class="analysis" id="comment_airHistoryChart"></p>
 
         </div>
 
@@ -854,6 +874,7 @@ html {
             <div class="chart-container">
                 <canvas id="cloudHistoryChart"></canvas>
             </div>
+<p class="analysis" id="comment_cloudHistoryChart"></p>
 
         </div>
 
@@ -864,6 +885,7 @@ html {
             <div class="chart-container">
                 <canvas id="solarHistoryChart"></canvas>
             </div>
+<p class="analysis" id="comment_solarHistoryChart"></p>
 
         </div>
 
@@ -942,7 +964,7 @@ html {
 
 <footer>
 
-    PROJECT SPEAR V1.7 — UNDERWATER VISIBILITY INTELLIGENCE
+    PROJECT SPEAR V1.8 — UNDERWATER VISIBILITY INTELLIGENCE
 
 </footer>
 
@@ -3667,6 +3689,7 @@ function renderWeatherDay() {
 // ========================================
 
 function renderCombinedTable() {
+    updateSynthesis();
 
     const body = $('combinedTable');
 
@@ -5190,7 +5213,7 @@ function renderWeatherRecent() {
 
 }
 
-// V1.7 : indice experimental, aucun appel meteo supplementaire.
+// V1.8 : indice experimental, aucun appel meteo supplementaire.
 const VIS_WEIGHTS = { swellPast:35, rain:25, wind:15, swellNow:10, chop:10, current:5 };
 const VIS_LABELS = { swellPast:'Houle historique', rain:'Pluies historiques', wind:'Vent historique', swellNow:'Houle à cette heure', chop:'Mer du vent', current:'Courants' };
 const VIS_CONFIG = { swellHalfLife:24, swellScale:12, rainScale:30, windScale:35, windHalfLife:48, chopScale:1.2, currentScale:1.5, minCoverage:0.8 };
@@ -5251,9 +5274,11 @@ function refreshVisibility() {
     if(!selectedSpot) return;
     visRows=computeVisibility(marineData,weatherData,orientation());
     renderVisibilityDay();
+    updateSynthesis();
     drawHistory('visibilityHistoryChart','Indice / 100',[dataset('Potentiel expérimental',historyDates().map(visDaily),'#38bdf8')]);
     charts.visibilityHistoryChart.options.scales.y.max=100; charts.visibilityHistoryChart.update();
     renderWindHistory();
+    updateComments();
 }
 function renderVisibilityDay() {
     const date=daySelector.value, rows=visRows.filter(r=>r.date===date), score=visDaily(date), previous=visDaily(shiftDate(date,-1));
@@ -5265,8 +5290,6 @@ function renderVisibilityDay() {
     renderCards('visibilityFactors',contributions.map(({k,p})=>({label:VIS_LABELS[k]+' · '+VIS_WEIGHTS[k]+' %',value:Number.isFinite(p)?fmt(p*VIS_WEIGHTS[k],'pts',1):'N/D',sub:'Pénalité brute sur '+VIS_WEIGHTS[k]+' points'})));
     const ranked=contributions.filter(x=>Number.isFinite(x.p)).sort((a,b)=>b.p*VIS_WEIGHTS[b.k]-a.p*VIS_WEIGHTS[a.k]);
     setText('visibilityComment',Number.isFinite(score)?'Facteurs pénalisants principaux : '+ranked.slice(0,2).map(x=>VIS_LABELS[x.k]+' ('+fmt(x.p*VIS_WEIGHTS[x.k],'pts',1)+')').join(', ')+'. Couverture des facteurs : '+fmt(avg(valid.map(r=>r.covered)),'%',0)+'. '+(orientation()===null?'Orientation inconnue : vent évalué sans distinction terre/mer.':'Orientation manuelle prise en compte.')+' Confiance limitée : indice non calibré.':'Pas assez de données pour produire un indice fiable au regard des règles de couverture. Les premiers jours historiques peuvent manquer de recul.');
-    drawHourly('visibilityDayChart','Indice / 100',[dataset('Potentiel expérimental',rows.map(r=>({x:timeToMinutes(r.time),y:r.score})),'#38bdf8')]);
-    charts.visibilityDayChart.options.scales.y.max=100; charts.visibilityDayChart.update();
 }
 function windDestination(lat,lon,bearing,meters) {
     const r=Math.PI/180,d=meters/6371000,b=bearing*r,p=lat*r,l=lon*r;
@@ -5315,12 +5338,13 @@ function renderWindHistory() {
     const classes={Mer:0,Terre:0,'Latéral':0};
     rows.forEach(r=>{if(Number.isFinite(r.wind_speed_10m)&&r.wind_speed_10m>=1&&Number.isFinite(r.wind_direction_10m)){const c=windClass(r.wind_direction_10m);if(c in classes)classes[c]++;}});
     setText('windMapSummary',n? n+' heures de vent non calme exploitables / '+rows.length+' heures disponibles. '+(orientation()===null?'Orientation non renseignée.':Object.entries(classes).map(([k,v])=>k+' : '+fmt(100*v/n,'%',0)).join(' · ')):'Aucune donnée de vent directionnel exploitable.');
+    updateWindComment(bins,n);
     const tbody=$('windDailyTable'); tbody.replaceChildren();
     const all=(weatherData?.rows||[]).filter(r=>r.timestamp<=now&&r.timestamp>now-Number($('windPeriod').value)*HOUR);
     [...new Set(all.map(r=>r.date))].sort().reverse().forEach(date=>{
         const group=all.filter(r=>r.date===date), bins=windBins(group).sort((a,b)=>b.rows.length-a.rows.length), dominant=bins[0].rows.length?bins[0].dir:null;
         const tr=tbody.insertRow(); const button=document.createElement('button');button.textContent=date.slice(8)+'/'+date.slice(5,7);button.className='wind-day-button';button.setAttribute('aria-pressed',String(windDay===date));button.onclick=()=>{windDay=windDay===date?'':date;renderWindHistory();};tr.insertCell().append(button);
-        [compass(dominant),Number.isFinite(dominant)?['↓','↙','←','↖','↑','↗','→','↘'][dominant/45]:'N/D',fmt(avg(values(group,'wind_speed_10m')),'km/h',0),windClass(dominant)].forEach(v=>tr.insertCell().textContent=v);
+        [compass(dominant),Number.isFinite(dominant)?['↓','↙','←','↖','↑','↗','→','↘'][dominant/45]:'N/D',fmt(avg(values(group,'wind_speed_10m')),'km/h',0)].forEach(v=>tr.insertCell().textContent=v);
     });
 }
 function orientationKey(){return 'spear_orientation_'+selectedSpot.lat.toFixed(4)+'_'+selectedSpot.lon.toFixed(4);}
@@ -5328,11 +5352,71 @@ function resetVisibility(){
     visRows=[]; windDay=''; $('windPeriod').value='336'; $('spotOrientation').value='';
     try{$('spotOrientation').value=localStorage.getItem(orientationKey())||'';}catch{}
     refreshVisibility();
+    updateSynthesis();
 }
 $('spotOrientation').addEventListener('change',()=>{if(!selectedSpot)return;try{localStorage.setItem(orientationKey(),$('spotOrientation').value);}catch{} refreshVisibility();});
 $('windPeriod').addEventListener('change',()=>{windDay='';renderWindHistory();});
 $('windAllDays').addEventListener('click',()=>{windDay='';renderWindHistory();});
-daySelector.addEventListener('change',renderVisibilityDay);
+daySelector.addEventListener('change',()=>{renderVisibilityDay(); updateSynthesis();});
+
+
+// V1.8 : synthese par creneau et commentaires calcules.
+function updateSynthesis(){
+    if(!selectedSpot)return;
+    const box=$('windowSummary'); box.replaceChildren();
+    if(!tideData){box.textContent='En attente des marées ou prévisions de marée indisponibles.';updateComments();return;}
+    if(!selectedWindows.length){box.textContent='Aucun créneau préférentiel identifiable pour cette journée.';updateComments();return;}
+    const date=daySelector.value;
+    selectedWindows.forEach((window,i)=>{
+        const inWindow=r=>r.date===date&&timeToMinutes(r.time)>=window.start&&timeToMinutes(r.time)<window.end;
+        const m=(marineData?.rows||[]).filter(inWindow), w=(weatherData?.rows||[]).filter(inWindow), v=visRows.filter(inWindow);
+        const mean=(rows,key)=>avg(values(rows,key)), peak=(rows,key)=>max(values(rows,key));
+        const dir=(rows,key,weight)=>compass(circularMean(values(rows,key),values(rows,weight)));
+        const scores=v.filter(r=>Number.isFinite(r.score));
+        const score=scores.length&&scores.length>=v.length*.8?avg(scores.map(r=>r.score)):null;
+        const codes=[...new Set(w.map(r=>weatherDescription(r.weather_code,r.is_day)).filter(x=>x!=='N/D'))];
+        const card=document.createElement('div');card.className='favorable-window';
+        const title=document.createElement('h3');title.className='window-hours';title.textContent='Créneau '+(i+1)+' · '+formatMinutes(window.start)+' — '+formatMinutes(window.end);card.append(title);
+        const items=[['Visibilité expérimentale',Number.isFinite(score)?fmt(score,'/100',0)+' · '+visCategory(score):'N/D'],['Météo',codes.join(' / ')||'N/D'],['Nuages',fmt(mean(w,'cloud_cover'),'%',0)],['Air / eau',fmt(mean(w,'temperature_2m'),'°C')+' / '+fmt(mean(m,'sea_surface_temperature'),'°C')],['Vent',fmt(mean(w,'wind_speed_10m'),'km/h',0)+' · '+dir(w,'wind_direction_10m','wind_speed_10m')+' · rafales max. '+fmt(peak(w,'wind_gusts_10m'),'km/h',0)],['Houle',fmt(mean(m,'swell_wave_height'),'m',2)+' · max. '+fmt(peak(m,'swell_wave_height'),'m',2)+' · '+fmt(mean(m,'swell_wave_period'),'s')+' · '+dir(m,'swell_wave_direction','swell_wave_height')],['Vagues / mer du vent (max.)',fmt(peak(m,'wave_height'),'m',2)+' / '+fmt(peak(m,'wind_wave_height'),'m',2)],['Courant (max.)',fmt(peak(m,'current_knots'),'nd',2)],['Pluie horaire maximale',fmt(peak(w,'precipitation'),'mm')],['Rayonnement moyen',fmt(mean(w,'shortwave_radiation'),'W/m²',0)]];
+        const grid=document.createElement('div');grid.className='grid';
+        items.forEach(([label,value])=>{const el=document.createElement('div');el.className='card';const l=document.createElement('div');l.className='label';l.textContent=label;const val=document.createElement('div');val.style.fontWeight='bold';val.textContent=value;el.append(l,val);grid.append(el);});card.append(grid);
+        const note=document.createElement('p');note.className='notice';note.textContent='Échantillons horaires : mer '+m.length+', météo '+w.length+', indice '+scores.length+'/'+v.length+'. Les valeurs N/D ne sont pas assimilées à zéro.';card.append(note);box.append(card);
+    });updateComments();
+}
+function updateWindComment(bins,n){const b=[...bins].sort((a,b)=>b.rows.length-a.rows.length)[0];setText('comment_windRoseChart',n?'Secteur le plus fréquent : '+compass(b.dir)+' ('+fmt(100*b.rows.length/n,'%',0)+'), vent moyen '+fmt(avg(values(b.rows,'wind_speed_10m')),'km/h',0)+'. Les autres secteurs restent visibles sur la rose.':'Aucun vent directionnel exploitable.');}
+function updateComments(){
+    const m=dayRows(marineData),w=dayRows(weatherData), mh=recentRows(marineData,336),wh=recentRows(weatherData,336);
+    const say=(id,text)=>setText('comment_'+id,text);
+    const mean=(r,k,u,d=1)=>fmt(avg(values(r,k)),u,d), peak=(r,k,u,d=1)=>fmt(max(values(r,k)),u,d);
+    const extreme=(rows,key)=>rows.filter(r=>Number.isFinite(r[key])).reduce((a,b)=>!a||b[key]>a[key]?b:a,null);
+    const age=r=>r?'le '+r.date.split('-').reverse().join('/')+' à '+r.time+' (il y a '+fmt((Date.now()-r.timestamp)/HOUR/24,'j',1)+')':'date inconnue';
+    const event=(r,k,u,d=1)=>r?fmt(r[k],u,d)+' '+age(r):'N/D';
+    const dir=(r,k,weight)=>compass(circularMean(values(r,k),values(r,weight)));
+    const h=extreme(mh,'swell_wave_height'), g=extreme(wh,'wind_gusts_10m');
+    say('tideChart',tideData?'Amplitude du jour : '+$('tidalRange').textContent+'. '+selectedWindows.length+' créneau(x) identifié(s).':'Marée indisponible.');
+    say('marineCards','Houle moyenne '+mean(m,'swell_wave_height','m',2)+', eau '+mean(m,'sea_surface_temperature','°C')+', courant maximal '+peak(m,'current_knots','nd',2)+'.');
+    say('marineDayChart','Vagues maximales '+peak(m,'wave_height','m',2)+', houle maximale '+peak(m,'swell_wave_height','m',2)+', mer du vent maximale '+peak(m,'wind_wave_height','m',2)+'.');
+    say('currentDayChart','Courant moyen '+mean(m,'current_knots','nd',2)+', maximum '+peak(m,'current_knots','nd',2)+'. Le modèle ne décrit pas nécessairement les courants de marée locaux.');
+    say('weatherCards','Vent moyen '+mean(w,'wind_speed_10m','km/h',0)+' de '+dir(w,'wind_direction_10m','wind_speed_10m')+', pluie cumulée sur les échantillons du jour '+fmt(sum(values(w,'precipitation')),'mm')+'.');
+    say('windDayChart','Vent moyen '+mean(w,'wind_speed_10m','km/h',0)+', rafales maximales '+peak(w,'wind_gusts_10m','km/h',0)+', provenance '+dir(w,'wind_direction_10m','wind_speed_10m')+'.');
+    say('rainDayChart','Cumul sur les heures affichées : '+fmt(sum(values(w,'precipitation')),'mm')+'. Maximum horaire '+peak(w,'precipitation','mm')+'.');
+    say('temperatureDayChart','Air : '+fmt(min(values(w,'temperature_2m')),'°C')+' à '+peak(w,'temperature_2m','°C')+'. Ressenti moyen '+mean(w,'apparent_temperature','°C')+'.');
+    say('cloudDayChart','Couverture moyenne '+mean(w,'cloud_cover','%',0)+', rayonnement maximal '+peak(w,'shortwave_radiation','W/m²',0)+'. La luminosité ne mesure pas la transparence de l’eau.');
+    say('waveHistoryChart',h?'Sur les 14 derniers jours, houle maximale disponible de '+event(h,'swell_wave_height','m',2)+', période '+fmt(h.swell_wave_period,'s')+', provenance '+compass(h.swell_wave_direction)+'.':'Historique de houle indisponible.');
+    const ph=extreme(mh,'swell_wave_period');say('periodHistoryChart','Période maximale historique : '+event(ph,'swell_wave_period','s')+(ph?' avec une houle de '+fmt(ph.swell_wave_height,'m',2):'')+'.');
+    say('waterHistoryChart','Température de surface historique moyenne '+mean(mh,'sea_surface_temperature','°C')+', de '+fmt(min(values(mh,'sea_surface_temperature')),'°C')+' à '+peak(mh,'sea_surface_temperature','°C')+'.');
+    say('currentHistoryChart','Courant maximal disponible : '+event(extreme(mh,'current_knots'),'current_knots','nd',2)+'.');
+    say('windHistoryChart','Vent moyen historique '+mean(wh,'wind_speed_10m','km/h',0)+', rafale maximale '+event(g,'wind_gusts_10m','km/h',0)+'.');
+    say('directionHistoryChart','Provenance moyenne pondérée des 14 derniers jours : '+dir(wh,'wind_direction_10m','wind_speed_10m')+'. Voir la rose pour les fréquences.');
+    say('rainHistoryChart','Cumuls glissants : 72 h '+fmt(recentRain(72),'mm')+', 7 j '+fmt(recentRain(168),'mm')+', 14 j '+fmt(recentRain(336),'mm')+'. Pluie au point marin, pas sur le bassin versant.');
+    say('pressureHistoryChart','Pression historique moyenne '+mean(wh,'pressure_msl','hPa',0)+', minimum '+fmt(min(values(wh,'pressure_msl')),'hPa',0)+', maximum '+peak(wh,'pressure_msl','hPa',0)+'.');
+    say('airHistoryChart','Températures historiques de '+fmt(min(values(wh,'temperature_2m')),'°C')+' à '+peak(wh,'temperature_2m','°C')+'.');
+    say('cloudHistoryChart','Couverture nuageuse historique moyenne '+mean(wh,'cloud_cover','%',0)+'.');
+    say('solarHistoryChart','Rayonnement maximal historique '+event(extreme(wh,'shortwave_radiation'),'shortwave_radiation','W/m²',0)+'.');
+    const days=historyDates().slice(14).map(date=>({date,score:visDaily(date)})).filter(r=>Number.isFinite(r.score)).sort((a,b)=>b.score-a.score);
+    say('visibilityHistoryChart',days.length?'Meilleur indice journalier prévu : '+fmt(days[0].score,'/100',0)+' le '+formatDay(days[0].date)+'. Indice non calibré, pas une mesure de visibilité.':'Prévisions d’indice insuffisantes.');
+    say('visibilityFactors',h?'Épisode historique maximal : '+event(h,'swell_wave_height','m',2)+' à '+fmt(h.swell_wave_period,'s')+'. Pluie sur 72 h : '+fmt(recentRain(72),'mm')+'. Les pénalités ci-dessus restent expérimentales.':'Historique marin insuffisant.');
+}
 
 </script>
 
