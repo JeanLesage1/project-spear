@@ -964,7 +964,7 @@ html {
 
 <footer>
 
-    PROJECT SPEAR V1.8 — UNDERWATER VISIBILITY INTELLIGENCE
+    PROJECT SPEAR V1.9 — UNDERWATER VISIBILITY INTELLIGENCE
 
 </footer>
 
@@ -5213,7 +5213,7 @@ function renderWeatherRecent() {
 
 }
 
-// V1.8 : indice experimental, aucun appel meteo supplementaire.
+// V1.9 : indice experimental, aucun appel meteo supplementaire.
 const VIS_WEIGHTS = { swellPast:35, rain:25, wind:15, swellNow:10, chop:10, current:5 };
 const VIS_LABELS = { swellPast:'Houle historique', rain:'Pluies historiques', wind:'Vent historique', swellNow:'Houle à cette heure', chop:'Mer du vent', current:'Courants' };
 const VIS_CONFIG = { swellHalfLife:24, swellScale:12, rainScale:30, windScale:35, windHalfLife:48, chopScale:1.2, currentScale:1.5, minCoverage:0.8 };
@@ -5360,14 +5360,51 @@ $('windAllDays').addEventListener('click',()=>{windDay='';renderWindHistory();})
 daySelector.addEventListener('change',()=>{renderVisibilityDay(); updateSynthesis();});
 
 
-// V1.8 : synthese par creneau et commentaires calcules.
+// V1.9 : synthese par creneau et commentaires calcules.
+// Phase lunaire approximative : cycle synodique moyen, reference nouvelle lune UTC.
+function moonPhase(t){
+    const age=((t-Date.UTC(2000,0,6,18,14))/86400000%29.530588853+29.530588853)%29.530588853;
+    const names=['🌑 Nouvelle lune','🌒 Premier croissant','🌓 Premier quartier','🌔 Gibbeuse croissante','🌕 Pleine lune','🌖 Gibbeuse décroissante','🌗 Dernier quartier','🌘 Dernier croissant'];
+    return names[Math.round(age/29.530588853*8)%8]+' · illumination approx. '+Math.round(50*(1-Math.cos(2*Math.PI*age/29.530588853)))+' %';
+}
+function visibilityPenaltyText(rows){
+    const valid=rows.filter(r=>Number.isFinite(r.score));
+    if(!valid.length)return 'Facteurs pénalisants non évaluables : données insuffisantes.';
+    const ranked=Object.keys(VIS_WEIGHTS).map(k=>({k,p:avg(valid.map(r=>Number.isFinite(r.penalties[k])?r.penalties[k]*VIS_WEIGHTS[k]:null))})).filter(x=>Number.isFinite(x.p)&&x.p>=0.1).sort((a,b)=>b.p-a.p);
+    return ranked.length?'Principales pénalités brutes : '+ranked.slice(0,3).map(x=>VIS_LABELS[x.k]+' −'+fmt(x.p,'pts',1)).join(' ; ')+'. Indice expérimental.':'Aucune pénalité notable dans les facteurs disponibles ; visibilité réelle inconnue.';
+}
+let forecastWindMaps=[];
+function clearForecastWindMaps(){forecastWindMaps.forEach(m=>m.remove());forecastWindMaps=[];}
+function addForecastWindMap(card,rows){
+    const el=document.createElement('div');el.style.cssText='height:240px;border-radius:8px;margin-top:12px';card.append(el);
+    const note=document.createElement('p');note.className='notice';card.append(note);
+    const center=[selectedSpot.lat,selectedSpot.lon];
+    const local=L.map(el,{maxZoom:19,scrollWheelZoom:false}).setView(center,13);forecastWindMaps.push(local);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri World Imagery'}).addTo(local);
+    L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',{maxNativeZoom:18,maxZoom:19,attribution:'OpenSeaMap'}).addTo(local);
+    L.marker(center).addTo(local).bindTooltip('Spot');
+    const bins=windBins(rows), n=bins.reduce((s,b)=>s+b.rows.length,0);
+    bins.forEach(b=>{if(!b.rows.length)return;const speed=avg(values(b.rows,'wind_speed_10m')),f=b.rows.length/n;
+        const start=windDestination(...center,b.dir,500+f*2400),tip=windDestination(...center,b.dir,150);
+        const left=windDestination(...tip,b.dir-30,180),right=windDestination(...tip,b.dir+30,180);
+        const style={color:'#38bdf8',weight:Math.min(10,2+speed/6),opacity:.95};
+        L.polyline([start,tip],style).addTo(local).bindTooltip(compass(b.dir)+' · '+fmt(speed,'km/h',0)+' · '+fmt(f*100,'%',0));L.polyline([left,tip,right],style).addTo(local);
+    });
+    note.textContent=n?'Vent prévu au spot, par secteur de provenance. Flèches vers le spot ; longueur = fréquence, épaisseur = vitesse. Pas de champ de vent spatial calculé.':'Aucun vent directionnel exploitable (calme ou données absentes).';
+    requestAnimationFrame(()=>{if(forecastWindMaps.includes(local))local.invalidateSize();});
+}
 function updateSynthesis(){
     if(!selectedSpot)return;
+    clearForecastWindMaps();
     const box=$('windowSummary'); box.replaceChildren();
     if(!tideData){box.textContent='En attente des marées ou prévisions de marée indisponibles.';updateComments();return;}
-    if(!selectedWindows.length){box.textContent='Aucun créneau préférentiel identifiable pour cette journée.';updateComments();return;}
-    const date=daySelector.value;
-    selectedWindows.forEach((window,i)=>{
+    const date=daySelector.value, daily=dailyWeather(date);
+    const dawn=timeToMinutes(daily.sunrise), dusk=timeToMinutes(daily.sunset);
+    if(!Number.isFinite(dawn)||!Number.isFinite(dusk)||dusk<=dawn){box.textContent='Horaires solaires indisponibles : résumé diurne non affiché.';updateComments();return;}
+    const windows=selectedWindows.map(w=>({start:Math.max(w.start,dawn),end:Math.min(w.end,dusk)})).filter(w=>w.end>w.start);
+    if(!windows.length){box.textContent='Aucun créneau préférentiel entre le lever ('+daily.sunrise+') et le coucher du soleil ('+daily.sunset+').';updateComments();return;}
+    const sun=document.createElement('p');sun.className='notice';sun.textContent='Jour : '+daily.sunrise+' – '+daily.sunset+' ; les créneaux nocturnes sont exclus et les créneaux mixtes tronqués.';box.append(sun);
+    windows.forEach((window,i)=>{
         const inWindow=r=>r.date===date&&timeToMinutes(r.time)>=window.start&&timeToMinutes(r.time)<window.end;
         const m=(marineData?.rows||[]).filter(inWindow), w=(weatherData?.rows||[]).filter(inWindow), v=visRows.filter(inWindow);
         const mean=(rows,key)=>avg(values(rows,key)), peak=(rows,key)=>max(values(rows,key));
@@ -5376,11 +5413,18 @@ function updateSynthesis(){
         const score=scores.length&&scores.length>=v.length*.8?avg(scores.map(r=>r.score)):null;
         const codes=[...new Set(w.map(r=>weatherDescription(r.weather_code,r.is_day)).filter(x=>x!=='N/D'))];
         const card=document.createElement('div');card.className='favorable-window';
-        const title=document.createElement('h3');title.className='window-hours';title.textContent='Créneau '+(i+1)+' · '+formatMinutes(window.start)+' — '+formatMinutes(window.end);card.append(title);
-        const items=[['Visibilité expérimentale',Number.isFinite(score)?fmt(score,'/100',0)+' · '+visCategory(score):'N/D'],['Météo',codes.join(' / ')||'N/D'],['Nuages',fmt(mean(w,'cloud_cover'),'%',0)],['Air / eau',fmt(mean(w,'temperature_2m'),'°C')+' / '+fmt(mean(m,'sea_surface_temperature'),'°C')],['Vent',fmt(mean(w,'wind_speed_10m'),'km/h',0)+' · '+dir(w,'wind_direction_10m','wind_speed_10m')+' · rafales max. '+fmt(peak(w,'wind_gusts_10m'),'km/h',0)],['Houle',fmt(mean(m,'swell_wave_height'),'m',2)+' · max. '+fmt(peak(m,'swell_wave_height'),'m',2)+' · '+fmt(mean(m,'swell_wave_period'),'s')+' · '+dir(m,'swell_wave_direction','swell_wave_height')],['Vagues / mer du vent (max.)',fmt(peak(m,'wave_height'),'m',2)+' / '+fmt(peak(m,'wind_wave_height'),'m',2)],['Courant (max.)',fmt(peak(m,'current_knots'),'nd',2)],['Pluie horaire maximale',fmt(peak(w,'precipitation'),'mm')],['Rayonnement moyen',fmt(mean(w,'shortwave_radiation'),'W/m²',0)]];
-        const grid=document.createElement('div');grid.className='grid';
-        items.forEach(([label,value])=>{const el=document.createElement('div');el.className='card';const l=document.createElement('div');l.className='label';l.textContent=label;const val=document.createElement('div');val.style.fontWeight='bold';val.textContent=value;el.append(l,val);grid.append(el);});card.append(grid);
-        const note=document.createElement('p');note.className='notice';note.textContent='Échantillons horaires : mer '+m.length+', météo '+w.length+', indice '+scores.length+'/'+v.length+'. Les valeurs N/D ne sont pas assimilées à zéro.';card.append(note);box.append(card);
+        const title=document.createElement('h3');title.className='window-hours';title.textContent='Créneau '+(i+1)+' · '+formatMinutes(window.start)+' — '+formatMinutes(window.end);card.append(title);box.append(card);
+        function section(title,items,comment){const h=document.createElement('h3');h.textContent=title;card.append(h);const grid=document.createElement('div');grid.className='grid';items.forEach(([label,value])=>{const el=document.createElement('div');el.className='card';const l=document.createElement('div');l.className='label';l.textContent=label;const val=document.createElement('div');val.style.fontWeight='bold';val.textContent=value;el.append(l,val);grid.append(el);});card.append(grid);if(comment){const p=document.createElement('p');p.className='analysis';p.textContent=comment;card.append(p);}}
+        section('👁 Visibilité',[['Indice expérimental',Number.isFinite(score)?fmt(score,'/100',0)+' · '+visCategory(score):'N/D'],['Couverture nuageuse',fmt(mean(w,'cloud_cover'),'%',0)],['Rayonnement moyen',fmt(mean(w,'shortwave_radiation'),'W/m²',0)]],visibilityPenaltyText(v));
+        const anchor=m[0]?.timestamp??w[0]?.timestamp??Date.parse(date+'T12:00:00Z');
+        const past=(marineData?.rows||[]).filter(r=>r.timestamp<anchor&&r.timestamp>=anchor-72*HOUR);
+        const waves=peak(past,'wave_height'), swell=peak(past,'swell_wave_height');
+        const agitation=Number.isFinite(waves)?(waves>=1.5?'Épisode agité selon le seuil indicatif de 1,5 m.':waves<=.5?'Faible agitation modélisée selon le seuil de 0,5 m.':'Agitation intermédiaire selon les seuils indicatifs.'):'Historique insuffisant.';
+        section('🐟 Faune et flore',[['Phase lunaire',moonPhase(anchor)],['Vagues max. 72 h avant le créneau',fmt(waves,'m',2)],['Houle max. 72 h avant le créneau',fmt(swell,'m',2)],['Eau de surface',fmt(mean(m,'sea_surface_temperature'),'°C')],['Présence des poissons près du littoral','Non déterminable']],agitation+' La houle peut modifier les habitats et la disponibilité des proies, mais la météo et la lune seules ne permettent pas de prédire la présence des poissons. Effet variable selon espèces, saison et habitat ; aucune prévision de flore.');
+        section('☀️ Météo',[['Temps',codes.join(' / ')||'N/D'],['Air',fmt(mean(w,'temperature_2m'),'°C')],['Vent',fmt(mean(w,'wind_speed_10m'),'km/h',0)+' · '+dir(w,'wind_direction_10m','wind_speed_10m')],['Rafales max.',fmt(peak(w,'wind_gusts_10m'),'km/h',0)],['Pluie horaire max.',fmt(peak(w,'precipitation'),'mm')]]);
+        addForecastWindMap(card,w);
+        section('🌊 Météo marine',[['Houle',fmt(mean(m,'swell_wave_height'),'m',2)+' · max. '+fmt(peak(m,'swell_wave_height'),'m',2)],['Période et provenance',fmt(mean(m,'swell_wave_period'),'s')+' · '+dir(m,'swell_wave_direction','swell_wave_height')],['Vagues max.',fmt(peak(m,'wave_height'),'m',2)],['Mer du vent max.',fmt(peak(m,'wind_wave_height'),'m',2)],['Courant max.',fmt(peak(m,'current_knots'),'nd',2)],['Direction du courant',dir(m,'ocean_current_direction','current_knots')],['Température de l’eau',fmt(mean(m,'sea_surface_temperature'),'°C')]]);
+        const note=document.createElement('p');note.className='notice';note.textContent='Échantillons horaires : mer '+m.length+', météo '+w.length+', indice '+scores.length+'/'+v.length+'. N/D ≠ zéro. Phase lunaire approximative, pas un calendrier de pêche validé.';card.append(note);
     });updateComments();
 }
 function updateWindComment(bins,n){const b=[...bins].sort((a,b)=>b.rows.length-a.rows.length)[0];setText('comment_windRoseChart',n?'Secteur le plus fréquent : '+compass(b.dir)+' ('+fmt(100*b.rows.length/n,'%',0)+'), vent moyen '+fmt(avg(values(b.rows,'wind_speed_10m')),'km/h',0)+'. Les autres secteurs restent visibles sur la rose.':'Aucun vent directionnel exploitable.');}
